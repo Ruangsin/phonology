@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>W01 Transcription Practice - Allophonic Variation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Noto+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#E6E7EB; --ink:#1B1C20; --muted:#55585F; --card:#E6E7EB; --line:rgba(27,28,32,.14);
+  --blue:#B03609; --pink:#B93C0A; --purple:#1B1C20; --orange:#F97316; --ok:#0B6B4A; --okbg:#E6E7EB; --bad:#B42318; --badbg:#E6E7EB;
+  --sh-d:#BCBFC8; --sh-l:#FFFFFF;
+  --raised:6px 6px 14px var(--sh-d),-6px -6px 14px var(--sh-l);
+  --raised-s:3px 3px 7px var(--sh-d),-3px -3px 7px var(--sh-l);
+  --inset:inset 3px 3px 7px var(--sh-d),inset -3px -3px 7px var(--sh-l);
+  --ipa:'Noto Sans','Charis SIL','Gentium Plus','DejaVu Sans','Segoe UI',sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Sans','Segoe UI',system-ui,sans-serif;line-height:1.5;
+  padding-bottom:230px;min-height:100vh;position:relative;overflow-x:hidden}
+body::before,body::after{content:"";position:fixed;z-index:-1;border-radius:50%;filter:blur(90px);opacity:.45;pointer-events:none}
+body::before{width:520px;height:520px;background:#C9B6FF;top:-140px;left:-120px}
+body::after{width:480px;height:480px;background:#BDE3FF;bottom:-160px;right:-100px}
+h1,h2,h3{font-family:'Sora','Noto Sans',sans-serif;margin:0}
+.wrap{max-width:980px;margin:0 auto;padding:22px 16px 10px}
+.hero{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;margin-bottom:14px}
+.hero h1{font-size:clamp(1.5rem,3.4vw,2.1rem);line-height:1.15;background:linear-gradient(90deg,var(--blue),var(--purple),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin:4px 0 0;color:var(--muted);font-size:.95rem}
+.tag{display:inline-block;font-size:.78rem;font-weight:600;color:var(--purple);background:rgba(147,51,234,.1);border-radius:999px;padding:3px 10px;margin-bottom:6px}
+.card{background:var(--card);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.85);
+  border-radius:18px;box-shadow:0 8px 30px rgba(86,60,160,.09);padding:16px 18px}
+.how{margin-bottom:14px;font-size:.93rem}
+.how ul{margin:6px 0 0;padding-left:20px}
+.how li{margin:2px 0}
+.overall{min-width:210px;text-align:right}
+.overall b{font-family:'Sora','Noto Sans',sans-serif;font-size:1.2rem}
+.bar{height:8px;background:rgba(36,31,61,.09);border-radius:99px;overflow:hidden;margin-top:6px}
+.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--purple),var(--pink));border-radius:99px;transition:width .35s}
+.guide{margin-bottom:14px}
+.guide summary{cursor:pointer;font:700 .95rem 'Sora','Noto Sans',sans-serif;list-style:none;display:flex;justify-content:space-between;align-items:center}
+.guide summary::-webkit-details-marker{display:none}
+.guide summary::after{content:"Show";font:600 .82rem 'Noto Sans',system-ui,sans-serif;color:var(--blue);text-decoration:underline}
+.guide[open] summary::after{content:"Hide"}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:10px}
+.sym{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.85);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.sym .g{font:600 1.5rem var(--ipa);color:var(--purple);min-width:44px;text-align:center}
+.sym b{font-size:.88rem;display:block}
+.sym span{font:400 .84rem var(--ipa);color:var(--muted)}
+.sgroup{grid-column:1/-1;font:700 .75rem 'Noto Sans',system-ui,sans-serif;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-top:4px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}
+.tab{appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.7);color:var(--ink);border-radius:14px;padding:8px 12px;cursor:pointer;
+  font:600 .86rem 'Noto Sans',system-ui,sans-serif;text-align:left;display:flex;flex-direction:column;gap:1px;min-width:132px;flex:1 1 150px}
+.tab small{font-weight:500;color:var(--muted)}
+.tab[aria-selected="true"]{border-color:var(--purple);box-shadow:0 0 0 2px rgba(147,51,234,.22);background:#fff}
+.tab.done{border-color:var(--ok)}
+.tab.done small{color:var(--ok)}
+.tab:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid rgba(2,132,199,.5);outline-offset:2px}
+.lvhead{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-bottom:10px}
+.lvhead h2{font-size:1.3rem}
+.lvhead p{margin:2px 0 0;color:var(--muted);font-size:.92rem}
+.task{margin-bottom:14px}
+.task h3{font-size:1.02rem;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.step{background:var(--blue);color:#fff;border-radius:8px;font:700 .75rem 'Sora','Noto Sans',sans-serif;padding:2px 8px}
+.inst{margin:6px 0 2px}
+.ex{font-size:.9rem;color:var(--muted)}
+.ex code,.ipa{font-family:var(--ipa);color:var(--ink)}
+.hintbtn{appearance:none;border:0;background:none;color:var(--blue);font:600 .85rem 'Noto Sans',system-ui,sans-serif;cursor:pointer;padding:4px 0;text-decoration:underline}
+.hint{display:none;margin:4px 0 6px;background:rgba(2,132,199,.08);border-left:4px solid var(--blue);border-radius:8px;padding:8px 12px;font-size:.9rem}
+.hint.on{display:block}
+.rows{display:grid;gap:8px;margin-top:8px}
+.row{display:grid;grid-template-columns:auto minmax(110px,170px) minmax(160px,1fr) minmax(130px,200px);gap:10px;align-items:center;
+  background:rgba(255,255,255,.85);border:1px solid var(--line);border-radius:14px;padding:8px 10px}
+.row.ok{border-color:var(--ok);background:var(--okbg)}
+.row.bad{border-color:var(--bad);background:var(--badbg);animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@media (prefers-reduced-motion:reduce){.row.bad{animation:none}.bar>i{transition:none}html{scroll-behavior:auto}}
+.snd{appearance:none;border:1px solid var(--line);background:#fff;border-radius:50%;width:38px;height:38px;cursor:pointer;font-size:1rem;color:var(--blue)}
+.snd:hover{background:rgba(2,132,199,.1)}
+.word{font-weight:600;font-size:1.05rem}
+.word.rd{font:600 1.25rem var(--ipa);color:var(--purple)}
+body.noKb{padding-bottom:30px !important}
+body.noKb .kb{display:none}
+.word .ref{display:block;font:400 .88rem var(--ipa);color:var(--muted)}
+.field{display:flex;align-items:center;gap:4px;font:600 1.1rem var(--ipa);color:var(--purple)}
+.field input{flex:1;min-width:0;border:1px solid rgba(36,31,61,.25);border-radius:10px;padding:8px 10px;font:500 1.1rem var(--ipa);color:var(--ink);background:#fff}
+.field input:focus{border-color:var(--blue)}
+.row.ok .field input{background:transparent;border-color:transparent;font-weight:600}
+.msg{font-size:.84rem;min-height:1.2em}
+.row.ok .msg{color:var(--ok);font-weight:600}
+.row.bad .msg{color:var(--bad)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.btn{appearance:none;border:0;border-radius:12px;padding:9px 16px;font:600 .9rem 'Noto Sans',system-ui,sans-serif;cursor:pointer;color:#fff;background:linear-gradient(90deg,var(--blue),var(--purple))}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.pink{background:linear-gradient(90deg,var(--purple),var(--pink))}
+.btn:hover{filter:brightness(1.06)}
+.count{font-size:.85rem;color:var(--muted)}
+.banner{display:none;margin:12px 0;padding:14px 16px;border-radius:16px;background:var(--okbg);border:1px solid var(--ok);color:#0B5A3F}
+.banner.on{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.banner b{font-family:'Sora','Noto Sans',sans-serif}
+/* IPA keyboard */
+.kb{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(255,255,255,.93);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-top:1px solid var(--line);box-shadow:0 -8px 28px rgba(86,60,160,.12)}
+.kbin{max-width:980px;margin:0 auto;padding:8px 12px 10px}
+.kbtop{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.kbtop b{font:700 .85rem 'Sora','Noto Sans',sans-serif}
+.kbtop span{font-size:.78rem;color:var(--muted)}
+.kbgrid{display:flex;flex-direction:column;gap:5px;margin-top:6px}
+.kbrow{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.kbrow em{font:600 .7rem 'Noto Sans',system-ui,sans-serif;font-style:normal;color:var(--muted);width:62px;flex:none}
+.key{appearance:none;border:1px solid var(--line);background:#fff;border-radius:8px;min-width:34px;height:34px;padding:0 7px;cursor:pointer;
+  font:500 1.05rem var(--ipa);color:var(--ink)}
+.key:hover{background:rgba(147,51,234,.1);border-color:var(--purple)}
+.key.mark{color:var(--pink);border-color:rgba(219,39,119,.4);display:inline-flex;flex-direction:column;align-items:center;justify-content:center;height:auto;min-height:38px;padding:2px 8px;line-height:1.1}
+.key.mark small{font:500 .62rem 'Noto Sans',system-ui,sans-serif;color:var(--muted)}
+.kb.min .kbgrid{display:none}
+@media (max-width:720px){
+  body{padding-bottom:250px}
+  .row{grid-template-columns:auto 1fr;grid-template-areas:"s w" "f f" "m m"}
+  .row .snd{grid-area:s}.row .word{grid-area:w}.row .field{grid-area:f}.row .msg{grid-area:m}
+  .overall{text-align:left;width:100%}
+  .kbrow{flex-wrap:nowrap;overflow-x:auto;padding-bottom:3px;-webkit-overflow-scrolling:touch}
+  .kbrow em{width:58px}
+  .key{flex:none}
+  .key{min-width:32px;height:32px;font-size:1rem}
+}
+.sr{position:absolute;left:-9999px}
+
+/* ---- Neumorphism theme: orange / black / white / grey ---- */
+body::before,body::after{display:none}
+.hero h1{background:linear-gradient(90deg,#1B1C20,#B03609);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tag{color:var(--blue);background:var(--bg);box-shadow:var(--raised-s)}
+.card{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none;border:0;border-radius:22px;box-shadow:var(--raised)}
+.bar{background:var(--bg);box-shadow:var(--inset);height:10px}
+.bar>i{background:linear-gradient(90deg,#F97316,#C2410C)}
+.sym,.row{background:var(--bg);border:0;box-shadow:var(--raised-s)}
+.row.ok{box-shadow:var(--inset);border:0}
+.row.ok .word,.row.ok .field{opacity:.95}
+.row.bad{box-shadow:var(--inset);outline:2px solid var(--bad);outline-offset:-2px}
+.sym .g{color:var(--blue)}
+.tab{background:var(--bg);border:0;box-shadow:var(--raised-s);border-radius:16px}
+.tab[aria-selected="true"]{box-shadow:var(--inset);background:var(--bg);color:var(--blue)}
+.tab.done{box-shadow:var(--raised-s);border:0;color:var(--ok)}
+.tab.done[aria-selected="true"]{box-shadow:var(--inset)}
+.tab:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #F97316;outline-offset:2px}
+.step{background:var(--blue);color:#fff;box-shadow:var(--raised-s)}
+.snd{background:var(--bg);border:0;box-shadow:var(--raised-s);color:var(--blue)}
+.snd:hover{background:var(--bg);box-shadow:var(--inset)}
+.field input{background:var(--bg);border:0;box-shadow:var(--inset);border-radius:12px}
+.field input:focus{box-shadow:var(--inset);outline:3px solid #F97316;outline-offset:1px}
+.row.ok .field input{box-shadow:none;background:transparent}
+.field{color:var(--blue)}
+.word.rd{color:var(--ink)}
+.btn{background:linear-gradient(145deg,#EA580C,#B93C0A);color:#fff;box-shadow:var(--raised-s)}
+.btn.pink{background:linear-gradient(145deg,#2A2B31,#0F1013)}
+.btn.ghost{background:var(--bg);color:var(--ink);border:0;box-shadow:var(--raised-s)}
+.btn:hover{filter:none;box-shadow:var(--raised)}
+.btn:active{box-shadow:var(--inset)}
+.hintbtn,.guide summary::after{color:var(--blue)}
+.banner{background:var(--bg);border:0;box-shadow:var(--inset);color:var(--ink)}
+.kb{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none;border-top:0;box-shadow:0 -6px 16px var(--sh-d)}
+.key{background:var(--bg);border:0;box-shadow:var(--raised-s);color:var(--ink)}
+.key:hover{background:var(--bg);box-shadow:var(--inset)}
+.key.mark{color:var(--blue);border:0}
+@media (prefers-reduced-motion:no-preference){.btn,.tab,.key,.snd{transition:box-shadow .15s}}
+
+
+/* Grey background, white cards, bold orange text */
+:root{--white:#FFFFFF;--soft:0 6px 18px rgba(27,28,32,.10),0 1px 3px rgba(27,28,32,.08);--soft-s:0 3px 8px rgba(27,28,32,.10),0 1px 2px rgba(27,28,32,.08)}
+body{background:#E6E7EB}
+.card,.banner{background:var(--white);box-shadow:var(--soft)}
+.sym,.row,.tab,.snd,.key,.btn.ghost{background:#F4F5F7;box-shadow:var(--soft-s)}
+.row{background:var(--white)}
+.tab{background:var(--white)}
+.tab[aria-selected="true"]{background:var(--white);box-shadow:0 0 0 3px #F97316,var(--soft-s)}
+.tab.done[aria-selected="true"]{box-shadow:0 0 0 3px #F97316,var(--soft-s)}
+.snd:hover,.key:hover{background:#FFF1E8;box-shadow:var(--soft-s)}
+.btn:hover{box-shadow:var(--soft)}
+.btn:active{box-shadow:var(--inset)}
+.row.ok{background:#F4F5F7;box-shadow:var(--inset)}
+.row.bad{background:var(--white);box-shadow:var(--soft-s)}
+.field input{background:#F1F2F5;box-shadow:inset 2px 2px 5px rgba(27,28,32,.14),inset -2px -2px 5px #fff}
+.kb{background:var(--white);box-shadow:0 -6px 16px rgba(27,28,32,.14)}
+.bar{background:#E6E7EB;box-shadow:inset 2px 2px 5px rgba(27,28,32,.16)}
+.tag{background:var(--white);box-shadow:var(--soft-s)}
+/* bold orange text for titles, labels and the words being practised */
+h1,h2,h3,.tab,.word,.sym b,.kbtop b,.guide summary,.overall b,.sgroup,.kbrow em,.banner b,.msg,.field,.field input,.sym .g,.hintbtn,.ex code{color:var(--blue);font-weight:700}
+.hero h1{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--blue);font-weight:800}
+.tab small{color:var(--muted);font-weight:600}
+.tab.done{color:var(--ok)}
+.row.ok .msg{color:var(--ok)}.row.bad .msg{color:var(--bad)}
+.word .ref{color:var(--muted);font-weight:500}
+.word.rd{color:var(--blue)}
+.key,.key.mark{color:var(--blue);font-weight:700}
+.key.mark small{color:var(--muted);font-weight:600}
+.step,.btn{font-weight:700}
+.how>b:first-child{color:var(--blue);font-weight:800;font-family:'Sora','Noto Sans',sans-serif}
+.btn.ghost{color:var(--blue);font-weight:700}
+
+/* touch targets (phones and tablets) */
+.hintbtn{min-height:44px;min-width:44px;padding:0 8px;display:inline-flex;align-items:center}
+.guide summary{min-height:44px}
+#kbtoggle{min-height:44px;min-width:64px}
+@media (pointer:coarse){
+  .key{min-width:40px;height:42px}
+  .key.mark{min-height:44px}
+  .snd{width:44px;height:44px}
+  .tab{min-height:56px}
+  .btn{min-height:44px}
+  .field input{min-height:44px}
+}
+.kbrow em{width:84px !important;font-size:.7rem;white-space:nowrap}
+@media (pointer:coarse){.key{min-width:38px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div>
+      <span class="tag">Week 1 &middot; Communicative English Phonology &middot; RP</span>
+      <h1>Transcription Practice</h1>
+      <p>Allophonic Variation in English</p>
+    </div>
+    <div class="overall card" aria-live="polite">
+      <div><b id="oc">0</b> / <span id="ot">0</span> words correct</div>
+      <div class="bar"><i id="ob"></i></div>
+    </div>
+  </header>
+
+  <section class="card how" aria-label="How to use">
+    <b>How it works</b>
+    <ul>
+      <li>Levels 1-5: listen, then type each transcription (tap the IPA keys for special symbols). Level 6: read the symbols and type the English word.</li>
+      <li>Press <b>Check</b>. Correct words turn green and lock. Wrong words stay open: fix them and check again.</li>
+      <li>Answers are not shown. Use <b>Hint</b> to review the rule. Reference accent: RP.</li>
+      <li>Mark the rule the task asks for. A fuller transcription that is also correct in RP (for example dark L in <i>cool</i>) is accepted.</li>
+    </ul>
+  </section>
+
+  <details class="card guide" id="guide" open>
+    <summary>Symbol guide</summary>
+    <div class="sgrid" id="sgrid"></div>
+  </details>
+
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Levels"></nav>
+  <main id="level"></main>
+</div>
+
+<div class="kb" id="kb" role="region" aria-label="IPA keys">
+  <div class="kbin">
+    <div class="kbtop">
+      <div><b>IPA keys</b> <span>Tap a key to insert it where the cursor is</span></div>
+      <button class="btn ghost" id="kbtoggle" type="button" aria-expanded="true" >Hide</button>
+    </div>
+    <div class="kbgrid" id="kbgrid"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ------------------------------------------------------------------
+   DATA  (RP). Combining marks use \u escapes:
+   ̥ ring below (devoicing)   ̊ ring above (accepted as the same)
+   ̩ syllabic   ̃ nasalized   ʰ aspiration   ɫ dark L   ʔ glottal stop
+   Each item: w = word, ref = phonemic reference shown, a = accepted answers
+------------------------------------------------------------------- */
+var LEVELS = [
+ { title:'Phonemic vs phonetic', blurb:'Same words, two levels of transcription.', tasks:[
+   { tag:'Step 1', br:'/ /', inst:'Write each word as it appears in a dictionary. Do not mark allophones.',
+     ex:'cat → /kæt/',
+     hint:'Phonemic transcription: one symbol per sound, no diacritics. Use a plain l for /l/.',
+     items:[ {w:'pin',a:['pɪn']}, {w:'spin',a:['spɪn']}, {w:'leaf',a:['liːf']}, {w:'feel',a:['fiːl']} ] },
+   { tag:'Step 2', after:0, br:'[ ]', inst:'Now show how the same words are actually pronounced. Mark aspiration (ʰ) and dark L (ɫ).',
+     ex:'top → [tʰɒp]',
+     hint:'A puff of air (ʰ) follows /p, t, k/ at the start of a stressed syllable, but not after /s/. A dark L (ɫ) is /l/ at the end of a syllable.',
+     items:[ {w:'pin',ref:'/pɪn/',a:['pʰɪn']}, {w:'spin',ref:'/spɪn/',a:['spɪn']},
+             {w:'leaf',ref:'/liːf/',a:['liːf']}, {w:'feel',ref:'/fiːl/',a:['fiːɫ']} ] }
+ ]},
+ { title:'Aspiration and dark L', blurb:'Two rules, one at a time.', tasks:[
+   { tag:'Rule 1', br:'[ ]', inst:'Write each word phonetically. Mark aspiration only.',
+     ex:'pot → [pʰɒt]',
+     hint:'Is the stop at the start of a stressed syllable? After /s/ there is no puff of air. Mark nothing else, even if the word has a /l/.',
+     items:[ {w:'pan',ref:'/pæn/',a:['pʰæn']}, {w:'stay',ref:'/steɪ/',a:['steɪ']},
+             {w:'cool',ref:'/kuːl/',a:['kʰuːl']}, {w:'scan',ref:'/skæn/',a:['skæn']} ] },
+   { tag:'Rule 2', br:'[ ]', inst:'Write each word phonetically. Mark clear and dark L only.',
+     ex:'ball → [bɔːɫ]',
+     hint:'/l/ before a vowel stays clear (l). /l/ at the end of a syllable is dark (ɫ). Mark nothing else.',
+     items:[ {w:'lot',ref:'/lɒt/',a:['lɒt']}, {w:'help',ref:'/help/',a:['heɫp']},
+             {w:'wall',ref:'/wɔːl/',a:['wɔːɫ']}, {w:'leaf',ref:'/liːf/',a:['liːf']} ] }
+ ]},
+ { title:'Devoicing', blurb:'Word-final, word-initial and after aspirated stops.', tasks:[
+   { tag:'Rule 3', br:'[ ]', inst:'Write each word phonetically. Mark devoicing only.',
+     ex:'bed → [bɛd̥]',
+     hint:'Voiced consonants at the end of a word are partly devoiced. Put the ring under the last consonant. For ɡ the ring may go above or below.',
+     items:[ {w:'rob',ref:'/rɒb/',a:['rɒb̥']}, {w:'bad',ref:'/bæd/',a:['bæd̥']},
+             {w:'dog',ref:'/dɒɡ/',a:['dɒɡ̥','dɒɡ̊']}, {w:'his',ref:'/hɪz/',a:['hɪz̥']} ] },
+   { tag:'Rule 3+', br:'[ ]', inst:'Write each word phonetically. Mark aspiration and devoicing.',
+     ex:'play → [pʰl̥eɪ]',
+     hint:'Aspirate /p, t, k/ first. Then the /l, r, w/ that follows is devoiced. A voiced stop at the start of a word is devoiced but never aspirated.',
+     items:[ {w:'pray',ref:'/preɪ/',a:['pʰr̥eɪ']}, {w:'clean',ref:'/kliːn/',a:['kʰl̥iːn']},
+             {w:'twice',ref:'/twaɪs/',a:['tʰw̥aɪs']}, {w:'bin',ref:'/bɪn/',a:['b̥ɪn']} ] }
+ ]},
+ { title:'Glottal, syllabic and nasal', blurb:'Three more rules from Part 3.', tasks:[
+   { tag:'Rule 4', br:'[ ]', inst:'Write the Cockney pronunciation. Use [ʔ] for /t/ and mark syllabic consonants.',
+     ex:'water → [wɒʔə]',
+     hint:'Replace /t/ with the glottal stop ʔ. A final /l/ right after a consonant can be syllabic (no vowel).',
+     items:[ {w:'hat',ref:'/hæt/',a:['hæʔ']}, {w:'what',ref:'/wɒt/',a:['wɒʔ']},
+             {w:'bottle',ref:'/bɒtl/',a:['bɒʔl̩','bɒʔl']} ] },
+   { tag:'Rule 5', br:'[ ]', inst:'Write each word phonetically. Mark syllabic consonants only.',
+     ex:'button → [bʌtn̩]',
+     hint:'Drop the schwa from the phonemic form and put the syllabic mark under n, l or m.',
+     items:[ {w:'kitten',ref:'/kɪtən/',a:['kɪtn̩']}, {w:'garden',ref:'/ɡɑːdən/',a:['ɡɑːdn̩']},
+             {w:'middle',ref:'/mɪdəl/',a:['mɪdl̩']}, {w:'rhythm',ref:'/rɪðəm/',a:['rɪðm̩']} ] },
+   { tag:'Rule 6', br:'[ ]', inst:'Write each word phonetically. Mark nasalization only.',
+     ex:'man → [mæ̃n]',
+     hint:'Mark the vowel that comes BEFORE m, n or ŋ. For a long vowel, type the vowel, then the nasal mark, then ː.',
+     items:[ {w:'can',ref:'/kæn/',a:['kæ̃n']}, {w:'some',ref:'/sʌm/',a:['sʌ̃m']},
+             {w:'thing',ref:'/θɪŋ/',a:['θɪ̃ŋ']}, {w:'moon',ref:'/muːn/',a:['mũːn']} ] }
+ ]},
+ { title:'Combine the rules', blurb:'Challenge: several rules in one word.', tasks:[
+   { tag:'Challenge', br:'[ ]', inst:'Write each word phonetically in RP. Mark aspiration, dark L and devoicing.',
+     ex:'kill → [kʰɪɫ]',
+     hint:'Check every consonant: puff of air, dark L at the end of a syllable, and partial devoicing of a voiced consonant at the end of a word.',
+     items:[ {w:'pill',ref:'/pɪl/',a:['pʰɪɫ']}, {w:'skill',ref:'/skɪl/',a:['skɪɫ']},
+             {w:'cold',ref:'/kəʊld/',a:['kʰəʊɫd̥']}, {w:'tall',ref:'/tɔːl/',a:['tʰɔːɫ']} ] }
+ ]},
+ { title:'Read the symbols', blurb:'Reverse task: read the IPA and write the English word.', tasks:[
+   { tag:'Part 1', kind:'read', br:'', inst:'Read each phonemic transcription and type the English word in normal spelling.',
+     ex:'/kæt/ → cat',
+     hint:'Say the sounds aloud one by one, then blend them. Look for a common word that matches.',
+     items:[ {w:'sheep',t:'/ʃiːp/'}, {w:'think',t:'/θɪŋk/'}, {w:'fish',t:'/fɪʃ/'}, {w:'chair',t:'/ʧeə/'}, {w:'bridge',t:'/brɪʤ/'},
+             {w:'juice',t:'/ʤuːs/'}, {w:'mouth',t:'/maʊθ/'}, {w:'house',t:'/haʊs/'}, {w:'voice',t:'/vɔɪs/'}, {w:'goat',t:'/ɡəʊt/'} ] },
+   { tag:'Part 2', kind:'read', br:'', inst:'Read each phonetic transcription. Ignore the diacritics for spelling and type the English word.',
+     ex:'[tʰɒp] → top',
+     hint:'Diacritics show how a sound is pronounced, not which word it is. Look at the base symbols first.',
+     items:[ {w:'cup',t:'[kʰʌp]'}, {w:'school',t:'[skuːɫ]'}, {w:'cry',t:'[kʰr̥aɪ]'}, {w:'good',t:'[ɡʊd̥]'}, {w:'bit',t:'[bɪʔ]'},
+             {w:'cotton',t:'[kɒtn̩]'}, {w:'soon',t:'[sũːn]'}, {w:'looked',t:'[lʊk̚t]'}, {w:'month',t:'[mʌn̪θ]'}, {w:'city',t:'[sɪɾi]'} ] }
+ ]}
+];
+LEVELS.forEach(function(L){ L.tasks.forEach(function(t){ if(t.kind==='read') t.items.forEach(function(it){ it.read = true; it.a = [it.w]; }); }); });
+
+/* ------------------------------------------------------------------
+   Answer checking
+------------------------------------------------------------------- */
+/* Fuller transcriptions that are also correct in RP are accepted (e.g. dark L in cool, nasalization in pan).
+   Key = level.task.word ; each pair = [text in the base answer, text with the extra correct mark] */
+var EXTRAS = {
+  '0.1.pin':   [['ɪ','ɪ̃']],
+  '0.1.spin':  [['ɪ','ɪ̃']],
+  '1.0.pan':   [['æ','æ̃']],
+  '1.0.cool':  [['l','ɫ']],
+  '1.0.scan':  [['æ','æ̃']],
+  '2.1.clean': [['iː','ĩː']],
+  '2.1.bin':   [['ɪ','ɪ̃']],
+  '3.1.kitten':[['k','kʰ']],
+  '3.2.can':   [['k','kʰ']]
+};
+(function expand(){
+  LEVELS.forEach(function(L,li){ L.tasks.forEach(function(t,ti){ t.items.forEach(function(it){
+    var ex = EXTRAS[li + '.' + ti + '.' + it.w]; if(!ex) return;
+    var out = it.a.slice();
+    ex.forEach(function(pair){ out.slice().forEach(function(a){
+      var i = a.indexOf(pair[0]); if(i > -1) out.push(a.slice(0,i) + pair[1] + a.slice(i + pair[0].length)); }); });
+    it.a = out;
+  }); }); });
+})();
+
+var MARKS = /[̀-ͯʰ]/g;
+function norm(s){
+  s = String(s||'').normalize('NFD');
+  s = s.replace(/[\s\/\[\]().,'\u02c8\u02cc]/g,'');       // brackets, spaces, stress marks ignored
+  s = s.replace(/:/g,'ː').replace(/g/g,'ɡ')     // ":" -> ː, g -> ɡ
+       .replace(/ɛ/g,'e').replace(/ɹ/g,'r')    // ɛ -> e, ɹ -> r
+       .replace(/̊/g,'̥');                      // ring above = ring below
+  return s;
+}
+function strip(s){ return s.replace(MARKS,'').replace(/\u026b/g,'l'); }   // dark L counts as a mark on l
+function evaluate(item, raw){
+  if(item.read){
+    var w = String(raw||'').trim().toLowerCase();
+    if(!w) return {ok:false, kind:'empty'};
+    return w === item.w ? {ok:true, kind:'ok'} : {ok:false, kind:'word'};
+  }
+  var n = norm(raw);
+  if(!n) return {ok:false, kind:'empty'};
+  var acc = item.a.map(norm);
+  if(acc.indexOf(n) > -1) return {ok:true, kind:'ok'};
+  var near = acc.some(function(a){ return strip(a) === strip(n); });
+  return {ok:false, kind: near ? 'marks' : 'sounds'};
+}
+var MSG = { ok:'✓ Correct', marks:'Right sounds. Check the diacritics.', sounds:'Not quite. Check the sounds.', empty:'Type an answer first.', word:'Not quite. Read the symbols again.' };
+
+/* ------------------------------------------------------------------
+   State (in memory only: nothing is saved or sent)
+------------------------------------------------------------------- */
+var cur = 0, lastInput = null;
+var done = LEVELS.map(function(l){ return l.tasks.map(function(t){ return t.items.map(function(){ return false; }); }); });
+var vals = LEVELS.map(function(l){ return l.tasks.map(function(t){ return t.items.map(function(){ return ''; }); }); });
+
+function lvTotal(li){ return LEVELS[li].tasks.reduce(function(n,t){ return n + t.items.length; },0); }
+function lvDone(li){ return done[li].reduce(function(n,a){ return n + a.filter(Boolean).length; },0); }
+function taskDone(li,ti){ return done[li][ti].every(Boolean); }
+function isLocked(li,ti){ var t = LEVELS[li].tasks[ti]; return t.after != null && !taskDone(li,t.after); }
+var renderedLocks = '';
+function lockSig(){ return LEVELS[cur].tasks.map(function(t,ti){ return isLocked(cur,ti) ? 1 : 0; }).join(''); }
+function allTotal(){ return LEVELS.reduce(function(n,l,i){ return n + lvTotal(i); },0); }
+function allDone(){ return LEVELS.reduce(function(n,l,i){ return n + lvDone(i); },0); }
+
+/* ------------------------------------------------------------------
+   Audio (Web Speech API, en-GB, rate 0.85)
+------------------------------------------------------------------- */
+var synth = window.speechSynthesis;
+function speak(word){
+  if(!synth) return;
+  synth.cancel();
+  var u = new SpeechSynthesisUtterance(word);
+  u.lang = 'en-GB'; u.rate = 0.85;
+  var vs = synth.getVoices().filter(function(v){ return /^en[-_]GB/i.test(v.lang); });
+  if(vs.length) u.voice = vs[0];
+  synth.speak(u);
+}
+
+/* ------------------------------------------------------------------
+   Rendering
+------------------------------------------------------------------- */
+function el(tag, cls, html){ var e = document.createElement(tag); if(cls) e.className = cls; if(html != null) e.innerHTML = html; return e; }
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+
+function renderTabs(){
+  var nav = document.getElementById('tabs'); nav.innerHTML = '';
+  LEVELS.forEach(function(l,i){
+    var b = el('button','tab' + (lvDone(i) === lvTotal(i) ? ' done' : ''),
+      'Level ' + (i+1) + ': ' + esc(l.title) + '<small>' + lvDone(i) + ' / ' + lvTotal(i) + ' words</small>');
+    b.type = 'button'; b.setAttribute('role','tab'); b.setAttribute('aria-selected', i === cur ? 'true' : 'false');
+    b.addEventListener('click', function(){ cur = i; renderLevel(); });
+    nav.appendChild(b);
+  });
+}
+
+function renderOverall(){
+  var d = allDone(), t = allTotal();
+  document.getElementById('oc').textContent = d;
+  document.getElementById('ot').textContent = t;
+  document.getElementById('ob').style.width = (100*d/t) + '%';
+}
+
+function renderLevel(){
+  var L = LEVELS[cur], root = document.getElementById('level'); root.innerHTML = '';
+  var head = el('div','lvhead');
+  head.appendChild(el('div','', '<h2>Level ' + (cur+1) + ': ' + esc(L.title) + '</h2><p>' + esc(L.blurb) + '</p>'));
+  var reset = el('button','btn ghost','Start this level again'); reset.type = 'button';
+  reset.addEventListener('click', function(){
+    done[cur] = L.tasks.map(function(t){ return t.items.map(function(){ return false; }); });
+    vals[cur] = L.tasks.map(function(t){ return t.items.map(function(){ return ''; }); });
+    renderLevel();
+  });
+  head.appendChild(reset); root.appendChild(head);
+
+  var banner = el('div','banner'); banner.id = 'banner'; root.appendChild(banner);
+
+  L.tasks.forEach(function(t, ti){
+    var card = el('section','card task');
+    var isRead = t.kind === 'read';
+    card.appendChild(el('h3','', '<span class="step">' + esc(t.tag) + '</span> ' + (isRead ? 'Type the English word' : 'Answer in <span class="ipa">' + esc(t.br) + '</span>')));
+    if(isLocked(cur,ti)){ card.appendChild(el('p','inst','Locked: finish the previous step first.')); root.appendChild(card); return; }
+    card.appendChild(el('p','inst', esc(t.inst)));
+    card.appendChild(el('div','ex', 'Example: <code>' + esc(t.ex) + '</code>'));
+    var hb = el('button','hintbtn','Hint'); hb.type = 'button'; hb.setAttribute('aria-expanded','false');
+    var hint = el('div','hint', esc(t.hint));
+    hb.addEventListener('click', function(){ var on = hint.classList.toggle('on'); hb.setAttribute('aria-expanded', on); hb.textContent = on ? 'Hide hint' : 'Hint'; });
+    card.appendChild(hb); card.appendChild(hint);
+
+    var rows = el('div','rows');
+    var open = isRead ? ['',''] : (t.br === '/ /' ? ['/','/'] : ['[',']']);
+    t.items.forEach(function(it, ii){
+      var row = el('div','row' + (it.read ? ' rdrow' : '')); row.dataset.t = ti; row.dataset.i = ii;
+      var sb = el('button','snd','▶'); sb.type = 'button'; sb.title = 'Listen'; sb.setAttribute('aria-label','Listen to ' + it.w);
+      if(!synth || it.read) sb.style.visibility = 'hidden';
+      sb.addEventListener('click', function(){ speak(it.w); });
+      var w = it.read ? el('div','word rd', esc(it.t)) : el('div','word', esc(it.w) + (it.ref ? '<span class="ref">' + esc(it.ref) + '</span>' : ''));
+      var f = el('div','field');
+      f.appendChild(document.createTextNode(open[0]));
+      var inp = el('input'); inp.type = 'text'; inp.autocomplete = 'off'; inp.autocapitalize = 'off'; inp.spellcheck = false; inp.setAttribute('autocorrect','off');
+      inp.setAttribute('aria-label', it.read ? 'English word for ' + it.t : 'Transcription of ' + it.w); inp.value = vals[cur][ti][ii];
+      inp.addEventListener('focus', function(){ lastInput = inp;
+        setTimeout(function(){ var k = document.getElementById('kb'), r = row.getBoundingClientRect();
+          var top = (k && getComputedStyle(k).display !== 'none') ? k.getBoundingClientRect().top : innerHeight;
+          if(r.bottom > top - 8) window.scrollBy({top: r.bottom - top + 16, behavior:'auto'});
+          else if(r.top < 8) window.scrollBy({top: r.top - 16, behavior:'auto'}); }, 60); });
+      inp.addEventListener('input', function(){ vals[cur][ti][ii] = inp.value; });
+      inp.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); checkRow(row, ti, ii); } });
+      f.appendChild(inp); f.appendChild(document.createTextNode(open[1]));
+      var m = el('div','msg'); m.setAttribute('aria-live','polite');
+      row.appendChild(sb); row.appendChild(w); row.appendChild(f); row.appendChild(m);
+      rows.appendChild(row);
+      if(done[cur][ti][ii]) lock(row, inp, m);
+    });
+    card.appendChild(rows);
+
+    var act = el('div','actions');
+    var cb = el('button','btn','Check'); cb.type = 'button';
+    cb.addEventListener('click', function(){
+      Array.prototype.forEach.call(rows.children, function(r, k){ if(!done[cur][ti][k]) checkRow(r, ti, k, true); });
+      afterCheck();
+    });
+    var cnt = el('span','count'); cnt.id = 'cnt' + ti;
+    act.appendChild(cb); act.appendChild(cnt); card.appendChild(act);
+    root.appendChild(card);
+  });
+  document.body.classList.toggle('noKb', LEVELS[cur].tasks.every(function(t){ return t.kind === 'read'; }));
+  renderedLocks = lockSig();
+  renderTabs(); renderOverall(); renderCounts(); renderBanner();
+}
+
+function lock(row, inp, msg){ var b = row.querySelector('.snd'); if(b && row.classList.contains('rdrow') && synth) b.style.visibility = 'visible'; row.classList.remove('bad'); row.classList.add('ok'); inp.readOnly = true; msg.textContent = MSG.ok; }
+
+function checkRow(row, ti, ii, batch){
+  if(done[cur][ti][ii]) return;
+  var item = LEVELS[cur].tasks[ti].items[ii];
+  var inp = row.querySelector('input'), msg = row.querySelector('.msg');
+  var r = evaluate(item, inp.value);
+  if(r.ok){ done[cur][ti][ii] = true; lock(row, inp, msg); }
+  else { row.classList.remove('ok'); row.classList.remove('bad'); void row.offsetWidth; row.classList.add('bad'); msg.textContent = MSG[r.kind]; }
+  if(!batch) afterCheck();
+}
+
+function afterCheck(){ if(lockSig() !== renderedLocks){ renderLevel(); return; } renderTabs(); renderOverall(); renderCounts(); renderBanner(); }
+
+function renderCounts(){
+  LEVELS[cur].tasks.forEach(function(t, ti){
+    var c = document.getElementById('cnt' + ti); if(!c) return;
+    c.textContent = done[cur][ti].filter(Boolean).length + ' / ' + t.items.length + ' correct';
+  });
+}
+
+function renderBanner(){
+  var b = document.getElementById('banner'); if(!b) return;
+  var complete = lvDone(cur) === lvTotal(cur);
+  b.classList.toggle('on', complete);
+  if(!complete){ b.innerHTML = ''; return; }
+  if(allDone() === allTotal()){
+    b.innerHTML = '<span><b>All ' + LEVELS.length + ' levels complete.</b> Every transcription is correct.</span>';
+  } else if(cur < LEVELS.length - 1){
+    b.innerHTML = '<span><b>Level ' + (cur+1) + ' complete.</b> Well done.</span>';
+    var nb = el('button','btn pink','Next level →'); nb.type = 'button'; nb.id = 'next';
+    nb.addEventListener('click', function(){ cur++; renderLevel(); window.scrollTo({top:0}); });
+    b.appendChild(nb);
+  } else {
+    b.innerHTML = '<span><b>Level ' + (cur+1) + ' complete.</b> Check the other levels to finish.</span>';
+  }
+}
+
+/* ------------------------------------------------------------------
+   IPA keyboard
+------------------------------------------------------------------- */
+var KEYS = [
+  ['Consonants', ['θ','ð','ŋ','ʃ','ʒ','ɡ','ʔ','ɫ','ɾ','ʧ','ʤ']],
+  ['Vowels', ['ɪ','e','æ','ɑ','ɒ','ɔ','ʊ','ʌ','ɜ','ə','ː','iː','ɑː','ɔː','uː','ɜː']],
+  ['Diphthongs', ['eɪ','aɪ','ɔɪ','əʊ','aʊ','ɪə','eə','ʊə']],
+  ['Marks', ['ʰ','̥','̩','̃','̚','̪']]
+];
+var MARKNAME = {'̥':'devoiced','̩':'syllabic','̃':'nasalized','̚':'unreleased','̪':'dental','ʰ':'aspirated'};
+var GUIDE = [
+  ['Brackets', [
+    ['/ /','Phonemic','the sounds in the system, as in a dictionary: /kæt/'],
+    ['[ ]','Phonetic','the sounds actually said, with detail: [tʰɒp]']]],
+  ['Marks added to a symbol', [
+    ['ʰ','Aspiration','a puff of air after the sound: [tʰɒp]'],
+    ['◌̥','Devoiced','less or no vibration; ring under the symbol: [bɛd̥]. For ɡ the ring may go above: ɡ̊'],
+    ['ɫ','Dark L','/l/ with the back of the tongue raised: [bɔːɫ]'],
+    ['◌̩','Syllabic','the consonant forms the syllable, no vowel: [bʌtn̩]'],
+    ['◌̃','Nasalized','air also through the nose; goes on the vowel: [mæ̃n]'],
+    ['◌̚','Unreleased','no audible release of a stop: [blæk̚bɔːd]'],
+    ['◌̪','Dental','tongue touches the teeth: [tɛn̪θ]']]],
+  ['Other symbols', [
+    ['ʔ','Glottal stop','a closure at the vocal cords: [wɒʔə]'],
+    ['ɾ','Tap','a quick touch of the tongue: [bʌɾə] (General American)'],
+    ['ː','Long vowel','the vowel is longer: [biːt]. Type it after the vowel and its marks'],
+    ['θ ð ŋ','Consonants','th in thin, th in this, ng in sing'],
+    ['ə','Schwa','the weak vowel in about']]]
+];
+function buildGuide(){
+  var g = document.getElementById('sgrid');
+  GUIDE.forEach(function(grp){
+    g.appendChild(el('div','sgroup', esc(grp[0])));
+    grp[1].forEach(function(r){
+      var d = el('div','sym');
+      d.appendChild(el('div','g', esc(r[0])));
+      d.appendChild(el('div','', '<b>' + esc(r[1]) + '</b><span>' + esc(r[2]) + '</span>'));
+      g.appendChild(d);
+    });
+  });
+}
+function buildKb(){
+  var g = document.getElementById('kbgrid');
+  KEYS.forEach(function(row){
+    var r = el('div','kbrow'); r.appendChild(el('em','', row[0]));
+    row[1].forEach(function(k){
+      var isMark = /[̀-ͯ]/.test(k) || k === 'ʰ';
+      var lbl = MARKNAME[k] ? '<small>' + MARKNAME[k] + '</small>' : '';
+      var b = el('button','key' + (isMark ? ' mark' : ''), (isMark && k !== '\u02b0' ? '\u25cc' + k : k) + lbl);
+      b.type = 'button'; b.dataset.ins = k;
+      b.title = MARKNAME[k] || ''; b.setAttribute('aria-label', 'Insert ' + (MARKNAME[k] || k));
+      b.addEventListener('pointerdown', function(e){ e.preventDefault(); });   // keep focus in the input
+      b.addEventListener('click', function(){ insert(k); });
+      r.appendChild(b);
+    });
+    g.appendChild(r);
+  });
+  var kb = document.getElementById('kb'), tg = document.getElementById('kbtoggle');
+  tg.addEventListener('click', function(){
+    var min = kb.classList.toggle('min'); tg.textContent = min ? 'Show' : 'Hide'; tg.setAttribute('aria-expanded', !min);
+    document.body.style.paddingBottom = min ? '70px' : '';
+  });
+}
+function insert(ch){
+  var inp = lastInput;
+  if(!inp || !document.body.contains(inp) || inp.readOnly){
+    inp = document.querySelector('.row:not(.ok) input'); if(!inp) return;
+  }
+  var s = inp.selectionStart == null ? inp.value.length : inp.selectionStart, e = inp.selectionEnd == null ? s : inp.selectionEnd;
+  inp.value = inp.value.slice(0,s) + ch + inp.value.slice(e);
+  inp.focus(); inp.setSelectionRange(s + ch.length, s + ch.length);
+  inp.dispatchEvent(new Event('input', {bubbles:true}));
+}
+
+buildGuide();
+buildKb();
+if(window.matchMedia && window.matchMedia('(max-width:720px)').matches){ document.getElementById('kbtoggle').click(); document.getElementById('guide').removeAttribute('open'); }
+renderLevel();
+if(synth && synth.onvoiceschanged !== undefined){ synth.onvoiceschanged = function(){}; }
+window.__PRACTICE = { LEVELS: LEVELS, norm: norm, evaluate: evaluate };   // used by the automated tests
+})();
+
+(function(){ var k = document.getElementById('kb'); if(!k || !window.ResizeObserver) return;
+  function pad(){ document.body.style.paddingBottom = (getComputedStyle(k).display === 'none' ? 30 : Math.ceil(k.getBoundingClientRect().height) + 24) + 'px'; }
+  new ResizeObserver(pad).observe(k); pad(); })();
+</script>
+</body>
+</html>
