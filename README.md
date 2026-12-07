@@ -11,7 +11,7 @@
 | ไฟล์ | คำอธิบาย |
 |------|----------|
 | [`Allophonic-Variation.html`](https://ruangsin.github.io/phonology/Allophonic-Variation.html) | Allophonic Variation — การแปรของหน่วยเสียงตามบริบท (Week 1) |
-
+| [`Allophonic-Variation_Practice.html`](https://ruangsin.github.io/phonology/Allophonic-Variation_Practice.html) | Allophonic Variation Practice — แบบฝึกหัด (Week 1) |
 ---
 
 *อัปเดตล่าสุด: ธันวาคม 2569*
