@@ -213,9 +213,159 @@ h1,h2,h3,.tab,.word,.sym b,.kbtop b,.guide summary,.overall b,.sgroup,.kbrow em,
 }
 .kbrow em{width:84px !important;font-size:.7rem;white-space:nowrap}
 @media (pointer:coarse){.key{min-width:38px}}
+
+/* ---- tracking: gate, student chip, teacher dashboard ---- */
+body.gated .wrap,body.gated #kb,body.teacher:not(.view-ex) .wrap,body.teacher:not(.view-ex) #kb{display:none !important}
+body.view-ex .dash{display:none !important}
+body.gated,body.teacher:not(.view-ex){padding-bottom:30px !important}
+.gate{position:fixed;inset:0;z-index:50;background:#E6E7EB;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
+.gate[hidden],.dash[hidden],#who[hidden]{display:none}
+.gbox{width:min(440px,100%);display:grid;gap:10px}
+.gbox h1{font-size:1.7rem;color:var(--blue);font-weight:800;margin:0}
+.glabel{font-weight:700;color:var(--blue);font-size:.92rem}
+.gbox select,.gbox input{width:100%;min-height:48px;border:0;border-radius:12px;padding:10px 12px;font:600 1rem 'Noto Sans',system-ui,sans-serif;color:var(--ink);background:#F1F2F5;box-shadow:inset 2px 2px 5px rgba(27,28,32,.14),inset -2px -2px 5px #fff}
+.gbox select:focus-visible,.gbox input:focus-visible{outline:3px solid #F97316;outline-offset:2px}
+.gbox [hidden],.gbox #gstudent[hidden],.gbox #gteacher[hidden]{display:none}
+.gbox #gstudent,.gbox #gteacher{display:grid;gap:8px}
+.gmsg{min-height:1.3em;margin:0;font-size:.9rem;color:var(--muted);font-weight:600}
+.gmsg.bad,.save.bad{color:var(--bad)}
+.linkbtn{appearance:none;border:0;background:none;color:var(--blue);font:700 .88rem 'Noto Sans',system-ui,sans-serif;text-decoration:underline;cursor:pointer;min-height:44px;padding:0 6px;justify-self:start}
+.who{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;width:100%;order:3;font-weight:700;color:var(--blue);font-size:.92rem}
+.who .save{color:var(--muted);font-weight:600}
+.dash{min-height:100vh;padding:20px 14px 30px}
+.dwrap{max-width:1180px;margin:0 auto}
+.dhead{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-end;margin-bottom:14px}
+.dhead h1{font-size:clamp(1.5rem,3.4vw,2.1rem);color:var(--blue);font-weight:800;margin:4px 0 0}
+.dsub{margin:2px 0 0;color:var(--muted);font-weight:600}
+.dact{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.live{display:inline-flex;align-items:center;gap:7px;font-weight:700;color:var(--ok);font-size:.88rem}
+.live i{width:10px;height:10px;border-radius:50%;background:var(--ok);display:inline-block}
+@media (prefers-reduced-motion:no-preference){.live i{animation:pulse 1.8s infinite}}
+@keyframes pulse{50%{opacity:.35}}
+.live.off{color:var(--bad)}.live.off i{background:var(--bad);animation:none}
+.dstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px}
+.stat{display:grid;gap:2px;padding:14px 16px}
+.stat b{font:800 1.7rem 'Sora','Noto Sans',sans-serif;color:var(--blue)}
+.stat span{color:var(--muted);font-weight:600;font-size:.86rem}
+.tw{padding:6px;overflow-x:auto}
+.dt{border-collapse:separate;border-spacing:0;width:100%;min-width:860px;font-size:.9rem}
+.dt th,.dt td{padding:9px 10px;text-align:center;white-space:nowrap;border-bottom:1px solid rgba(27,28,32,.08)}
+.dt th{color:var(--blue);font-weight:800;background:#fff;position:sticky;top:0}
+.dt .nm{text-align:left;position:sticky;left:0;background:#fff;font-weight:700;min-width:170px;max-width:240px;overflow:hidden;text-overflow:ellipsis}
+.dt .no{color:var(--muted);font-weight:700}
+.dt .lv{font-weight:700;color:var(--muted)}
+.dt .lv.part{color:var(--ink)}.dt .lv.full{color:var(--ok)}
+.dt .tot{font-weight:800}
+.dt .pc{min-width:96px}
+.mini{height:6px;border-radius:9px;background:#E6E7EB;box-shadow:inset 1px 1px 3px rgba(27,28,32,.18);margin-top:3px;overflow:hidden}
+.mini i{display:block;height:100%;background:linear-gradient(90deg,#F97316,#B03609)}
+.dt .la{color:var(--muted);font-weight:600}
+.dt .stt{font-weight:800}.dt .stt.completed{color:var(--ok)}.dt .stt.in-progress{color:var(--blue)}.dt .stt.not-started{color:var(--muted)}
+@media (max-width:720px){.who{order:3}.dash{padding:14px 8px 24px}}
+
+/* ---- login design (grey, neumorphic) ---- */
+.gate{background:#E9EAEE}
+.gcard{width:min(450px,100%);background:#F3F4F7;border-radius:36px;padding:34px 30px 28px;display:grid;gap:10px;justify-items:stretch;text-align:center;
+  box-shadow:14px 14px 34px #C9CCD4,-14px -14px 34px #FFFFFF}
+.gbadge{justify-self:center;width:88px;height:88px;border-radius:50%;display:grid;place-items:center;margin-bottom:4px;
+  background:linear-gradient(145deg,#FFA35E,#F57A25);box-shadow:0 0 0 9px #F3F4F7,0 0 0 10px rgba(27,28,32,.04),8px 8px 20px #C9CCD4,-8px -8px 20px #fff}
+.gcard h1{font-size:clamp(1.35rem,5vw,1.7rem);line-height:1.2;color:#C2410C;font-weight:800;margin:6px 0 0}
+.gsub{margin:0;color:#4B4E57;font-size:.92rem;line-height:1.6}
+.gpill{justify-self:center;font:700 .74rem 'Noto Sans',system-ui,sans-serif;color:#55585F;background:#F3F4F7;border-radius:999px;padding:4px 14px;box-shadow:inset 2px 2px 4px #C9CCD4,inset -2px -2px 4px #fff}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:10px 0 4px;border-radius:20px;background:#F3F4F7;box-shadow:inset 4px 4px 9px #C9CCD4,inset -4px -4px 9px #fff}
+.seg button{appearance:none;border:0;background:transparent;border-radius:16px;min-height:48px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;
+  font:700 1rem 'Noto Sans',system-ui,sans-serif;color:#55585F}
+.seg button.on{background:#F3F4F7;color:#C2410C;box-shadow:4px 4px 10px #C9CCD4,-4px -4px 10px #fff}
+.seg button:focus-visible{outline:3px solid #F97316;outline-offset:2px}
+#gstudent,#gteacher{display:grid;gap:8px;text-align:left}
+#gstudent[hidden],#gteacher[hidden]{display:none}
+.glabel{font-weight:700;color:#2B2D33;font-size:.95rem;margin-top:6px}
+.gcard select,.gcard input{width:100%;min-height:52px;border:0;border-radius:18px;padding:12px 16px;font:500 1rem 'Noto Sans',system-ui,sans-serif;color:#1B1C20;background:#F3F4F7;
+  box-shadow:inset 4px 4px 9px #C9CCD4,inset -4px -4px 9px #fff}
+.gcard select:focus-visible,.gcard input:focus-visible{outline:3px solid #F97316;outline-offset:2px}
+.ghint{margin:0;color:#5F626B;font-size:.84rem}
+.gbtn{appearance:none;border:0;min-height:56px;margin-top:8px;border-radius:20px;cursor:pointer;font:800 1.05rem 'Noto Sans',system-ui,sans-serif;color:#fff;
+  background:linear-gradient(145deg,#EA6A1F,#C2410C);box-shadow:6px 8px 20px rgba(234,88,12,.35),-4px -4px 12px #fff}
+.gbtn:hover{filter:brightness(1.05)}
+.gbtn:active{box-shadow:inset 3px 3px 8px rgba(0,0,0,.25)}
+.gbtn:disabled{opacity:.55;cursor:not-allowed;box-shadow:none}
+.gbtn:focus-visible{outline:3px solid #1B1C20;outline-offset:3px}
+.gcard .gmsg{min-height:1.3em;text-align:center}
+@media (max-width:420px){.gcard{padding:26px 18px 22px;border-radius:28px}}
+/* ---- teacher bar + answer key ---- */
+.tbar{position:sticky;top:0;z-index:40;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:8px 14px;background:#E9EAEE;box-shadow:0 4px 14px rgba(27,28,32,.12)}
+.tbar[hidden]{display:none}
+.tbtag{font:800 .8rem 'Noto Sans',system-ui,sans-serif;color:#fff;background:#C2410C;border-radius:999px;padding:4px 12px}
+.seg.small{margin:0;padding:3px;border-radius:16px;width:auto;grid-template-columns:auto auto}
+.seg.small button{min-height:44px;font-size:.92rem;padding:0 16px;border-radius:13px}
+.keytoggle{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:700;color:#2B2D33;font-size:.9rem}
+.keytoggle[hidden],.tnote[hidden]{display:none}
+.keytoggle input{width:22px;height:22px;accent-color:#C2410C}
+.tnote{color:#55585F;font-weight:600;font-size:.85rem}
+#tlogout{margin-left:auto}
+.revbtn{display:block;min-height:36px;padding:0;font-size:.8rem;margin-top:2px}
+.akey{display:block;margin-top:2px;font:600 .8rem var(--ipa);color:#0B6B4A;background:#E7F5EE;border-radius:8px;padding:2px 8px;width:fit-content}
+#logout{min-height:44px}
+button,select,.tab,.seg button{-webkit-tap-highlight-color:transparent}
 </style>
 </head>
-<body>
+<body class="gated">
+<div id="gate" class="gate" role="dialog" aria-modal="true" aria-labelledby="gtitle">
+  <div class="gcard">
+    <div class="gbadge" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="40" height="40" fill="#2B2A55"><path d="M12 3.2 1.4 8.6 12 14l8.6-4.4V15h1.8V8.6L12 3.2z"/><path d="M5.6 12.4v4c0 1.7 2.9 3.2 6.4 3.2s6.4-1.5 6.4-3.2v-4L12 15.6l-6.4-3.2z"/></svg>
+    </div>
+    <h1 id="gtitle">W01 &middot; Allophonic Variation in English</h1>
+    <p class="gsub">Communicative English Phonology &middot; Semester 2/2569<br>Reference accent: RP</p>
+    <span class="gpill">Live class</span>
+    <div class="seg" role="tablist" aria-label="Sign in as">
+      <button type="button" role="tab" id="tabStudent" class="on" aria-selected="true" aria-controls="gstudent">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="#2B2A55" aria-hidden="true"><path d="M12 4 2.5 8.8 12 13.6l7.5-3.8V15h1.6V8.8L12 4z"/><path d="M6.2 12.6v3.4c0 1.4 2.6 2.8 5.8 2.8s5.8-1.4 5.8-2.8v-3.4L12 15.4l-5.8-2.8z"/></svg>Student</button>
+      <button type="button" role="tab" id="tabTeacher" aria-selected="false" aria-controls="gteacher">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#D98C1F" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="7.5" cy="12" r="3.6"/><path d="M11 12h10M17.5 12v3.2M21 12v3.2"/></svg>Teacher</button>
+    </div>
+    <div id="gstudent" role="tabpanel" aria-labelledby="tabStudent">
+      <label for="gsel" class="glabel">Your name</label>
+      <select id="gsel" disabled><option>Loading class list...</option></select>
+      <p class="ghint">Select your name from the class list.</p>
+      <button class="gbtn" id="gstart" type="button" disabled>Enter lesson</button>
+    </div>
+    <div id="gteacher" role="tabpanel" aria-labelledby="tabTeacher" hidden>
+      <label for="gkey" class="glabel">Teacher passcode</label>
+      <input id="gkey" type="password" autocomplete="off" aria-describedby="gmsg">
+      <p class="ghint">Opens the live progress dashboard and the exercises.</p>
+      <button class="gbtn" id="gopen" type="button">Open dashboard</button>
+    </div>
+    <p class="gmsg" id="gmsg" role="status" aria-live="polite"></p>
+  </div>
+</div>
+
+<div id="tbar" class="tbar" hidden>
+  <span class="tbtag">Teacher</span>
+  <div class="seg small" role="tablist" aria-label="Teacher views">
+    <button type="button" role="tab" id="vProg" class="on" aria-selected="true">Progress</button>
+    <button type="button" role="tab" id="vEx" aria-selected="false">Exercises</button>
+  </div>
+  <label class="keytoggle" id="keywrap" hidden><input type="checkbox" id="showkey"> Show all answers</label>
+  <span class="tnote" id="tnote" hidden>Preview only: answers are not saved</span>
+  <button class="btn ghost" id="tlogout" type="button">Log out</button>
+</div>
+
+<section id="dash" class="dash" hidden aria-label="Teacher dashboard">
+  <div class="dwrap">
+    <div class="dhead">
+      <div><span class="tag">Teacher dashboard</span><h1>Live progress</h1><p id="dsub" class="dsub"></p></div>
+      <div class="dact">
+        <span class="live" id="dlive"><i></i><span id="dtime">Connecting...</span></span>
+        <button class="btn ghost" id="drefresh" type="button">Refresh</button>
+        <button class="btn ghost" id="dcsv" type="button">Download CSV</button>
+      </div>
+    </div>
+    <div class="dstats" id="dstats"></div>
+    <div class="card tw"><table class="dt" id="dtable"><caption class="sr">Progress of each student by level</caption></table></div>
+  </div>
+</section>
+
 <div class="wrap">
   <header class="hero">
     <div>
@@ -223,6 +373,7 @@ h1,h2,h3,.tab,.word,.sym b,.kbtop b,.guide summary,.overall b,.sgroup,.kbrow em,
       <h1>Transcription Practice</h1>
       <p>Allophonic Variation in English</p>
     </div>
+    <div class="who" id="who" hidden><span id="whotext"></span><span class="save" id="savest" role="status" aria-live="polite"></span><button class="btn ghost" id="logout" type="button">Log out</button></div>
     <div class="overall card" aria-live="polite">
       <div><b id="oc">0</b> / <span id="ot">0</span> words correct</div>
       <div class="bar"><i id="ob"></i></div>
@@ -404,7 +555,7 @@ var vals = LEVELS.map(function(l){ return l.tasks.map(function(t){ return t.item
 function lvTotal(li){ return LEVELS[li].tasks.reduce(function(n,t){ return n + t.items.length; },0); }
 function lvDone(li){ return done[li].reduce(function(n,a){ return n + a.filter(Boolean).length; },0); }
 function taskDone(li,ti){ return done[li][ti].every(Boolean); }
-function isLocked(li,ti){ var t = LEVELS[li].tasks[ti]; return t.after != null && !taskDone(li,t.after); }
+function isLocked(li,ti){ var t = LEVELS[li].tasks[ti]; return !teacherMode && t.after != null && !taskDone(li,t.after); }   // teachers see every step
 var renderedLocks = '';
 function lockSig(){ return LEVELS[cur].tasks.map(function(t,ti){ return isLocked(cur,ti) ? 1 : 0; }).join(''); }
 function allTotal(){ return LEVELS.reduce(function(n,l,i){ return n + lvTotal(i); },0); }
@@ -458,7 +609,7 @@ function renderLevel(){
     vals[cur] = L.tasks.map(function(t){ return t.items.map(function(){ return ''; }); });
     renderLevel();
   });
-  head.appendChild(reset); root.appendChild(head);
+  root.appendChild(head);
 
   var banner = el('div','banner'); banner.id = 'banner'; root.appendChild(banner);
 
@@ -482,6 +633,13 @@ function renderLevel(){
       if(!synth || it.read) sb.style.visibility = 'hidden';
       sb.addEventListener('click', function(){ speak(it.w); });
       var w = it.read ? el('div','word rd', esc(it.t)) : el('div','word', esc(it.w) + (it.ref ? '<span class="ref">' + esc(it.ref) + '</span>' : ''));
+      if(teacherMode){
+        var rk = cur + '.' + ti + '.' + ii, shown = showKey || !!revealed[rk];
+        var rb = el('button','linkbtn revbtn', shown ? 'Hide answer' : 'Show answer'); rb.type = 'button'; rb.setAttribute('aria-expanded', String(shown));
+        rb.addEventListener('click', function(){ if(revealed[rk]) delete revealed[rk]; else revealed[rk] = true; if(showKey){ showKey = false; $('showkey').checked = false; } renderLevel(); });
+        w.appendChild(rb);
+        if(shown){ var kk = el('span','akey'); kk.textContent = 'Key: ' + (it.read ? it.w : it.a.join('  \u00b7  ')); w.appendChild(kk); }
+      }
       var f = el('div','field');
       f.appendChild(document.createTextNode(open[0]));
       var inp = el('input'); inp.type = 'text'; inp.autocomplete = 'off'; inp.autocapitalize = 'off'; inp.spellcheck = false; inp.setAttribute('autocorrect','off');
@@ -523,7 +681,7 @@ function checkRow(row, ti, ii, batch){
   var item = LEVELS[cur].tasks[ti].items[ii];
   var inp = row.querySelector('input'), msg = row.querySelector('.msg');
   var r = evaluate(item, inp.value);
-  if(r.ok){ done[cur][ti][ii] = true; lock(row, inp, msg); }
+  if(r.ok){ done[cur][ti][ii] = true; lock(row, inp, msg); queueSave(); }
   else { row.classList.remove('ok'); row.classList.remove('bad'); void row.offsetWidth; row.classList.add('bad'); msg.textContent = MSG[r.kind]; }
   if(!batch) afterCheck();
 }
@@ -628,12 +786,199 @@ function insert(ch){
   inp.dispatchEvent(new Event('input', {bubbles:true}));
 }
 
+/* ------------------------------------------------------------------
+   Progress tracking (Google Apps Script backend: W01_Code.gs)
+   Set WEB_APP_URL to the /exec URL of your deployment.
+------------------------------------------------------------------- */
+var WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxWraCnZpU7jfFYNUAzFGnX1X-4D6Ilbbkk4CpjbmLSIUc1_PdmJp17VV98uuR1xAE/exec';
+var teacherMode = false, showKey = false, revealed = {};
+var student = null, sentBits = '', saveTimer = null, inflight = false, retryMs = 0, retryTimer = null, teacherKey = '', dashTimer = null, lastDash = null;
+function $(id){ return document.getElementById(id); }
+function configured(){ return WEB_APP_URL.indexOf('PASTE_') < 0; }
+function apiGet(params){
+  var q = Object.keys(params).map(function(k){ return encodeURIComponent(k) + '=' + encodeURIComponent(params[k]); }).join('&');
+  return fetch(WEB_APP_URL + '?' + q).then(function(r){ return r.json(); });
+}
+function apiPost(body){
+  return fetch(WEB_APP_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body), keepalive:true}).then(function(r){ return r.json(); });
+}
+function bitsNow(){
+  var s = ''; LEVELS.forEach(function(L,li){ L.tasks.forEach(function(t,ti){ t.items.forEach(function(_,ii){ s += done[li][ti][ii] ? '1' : '0'; }); }); }); return s;
+}
+function applyBits(b){
+  var p = 0, changed = false;
+  LEVELS.forEach(function(L,li){ L.tasks.forEach(function(t,ti){ t.items.forEach(function(it,ii){
+    if(b.charAt(p++) === '1' && !done[li][ti][ii]){ done[li][ti][ii] = true; vals[li][ti][ii] = it.a[0]; changed = true; }
+  }); }); });
+  return changed;
+}
+function setSave(t, bad){ var e = $('savest'); if(!e) return; e.textContent = t; e.classList.toggle('bad', !!bad); }
+function hhmm(){ var d = new Date(); return ('0'+d.getHours()).slice(-2) + ':' + ('0'+d.getMinutes()).slice(-2); }
+
+function queueSave(){
+  if(!student) return;
+  setSave('Saving...'); clearTimeout(saveTimer); saveTimer = setTimeout(flush, 500);
+}
+function flush(){
+  if(!student || inflight) return;
+  var b = bitsNow(); if(b === sentBits && !retryMs) return;
+  inflight = true; clearTimeout(saveTimer); clearTimeout(retryTimer);
+  apiPost({action:'save', no:student.no, bits:b}).then(function(r){
+    inflight = false;
+    if(!r || !r.ok) throw new Error(r && r.error || 'Save failed');
+    sentBits = r.bits; retryMs = 0;
+    if(applyBits(r.bits)) renderLevel();
+    setSave('Saved ' + hhmm());
+    if(bitsNow() !== sentBits) queueSave();
+  }).catch(function(){
+    inflight = false; retryMs = Math.min(30000, (retryMs || 2000) * 2);
+    setSave('Not saved. Retrying...', true);
+    retryTimer = setTimeout(flush, retryMs);
+  });
+}
+document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'hidden' && student && bitsNow() !== sentBits){ inflight = false; flush(); } });
+
+/* ---- gate (student login / teacher entry) ---- */
+function gmsg(t, bad){ var m = $('gmsg'); m.textContent = t || ''; m.classList.toggle('bad', !!bad); }
+function loadRoster(){
+  var sel = $('gsel'), go = $('gstart');
+  if(!configured()){ sel.innerHTML = '<option>Not set up yet</option>'; gmsg('The teacher has not connected the backend yet (WEB_APP_URL).', true); return; }
+  gmsg('');
+  apiGet({action:'roster'}).then(function(r){
+    if(!r || !r.ok) throw new Error(r && r.error);
+    if(!r.roster.length){ sel.innerHTML = '<option>No students in the class list</option>'; gmsg('The class list is empty. Ask your teacher.', true); return; }
+    sel.innerHTML = '';
+    var o0 = document.createElement('option'); o0.value = ''; o0.textContent = 'Choose your name...'; sel.appendChild(o0);
+    r.roster.forEach(function(s){ var o = document.createElement('option'); o.value = s.no; o.textContent = s.no + ' · ' + s.name; sel.appendChild(o); });
+    sel.disabled = false; go.disabled = false; sel.focus();
+  }).catch(function(){
+    sel.innerHTML = '<option>Could not load</option>'; gmsg('Could not load the class list. Check your internet connection.', true);
+    var rb = document.createElement('button'); rb.className = 'linkbtn'; rb.type = 'button'; rb.textContent = 'Try again';
+    rb.addEventListener('click', function(){ rb.remove(); sel.innerHTML = '<option>Loading class list...</option>'; loadRoster(); });
+    $('gmsg').appendChild(document.createTextNode(' ')); $('gmsg').appendChild(rb);
+  });
+}
+function startStudent(){
+  var no = $('gsel').value; if(!no){ gmsg('Please choose your name first.', true); return; }
+  $('gstart').disabled = true; gmsg('Loading your progress...');
+  apiGet({action:'state', no:no}).then(function(r){
+    if(!r || !r.ok) throw new Error(r && r.error || 'Failed');
+    student = {no:r.no, name:r.name}; sentBits = r.bits;
+    applyBits(r.bits);
+    document.body.classList.remove('gated'); $('gate').hidden = true;
+    $('who').hidden = false; $('whotext').textContent = 'No. ' + r.no + ' · ' + r.name; setSave('Progress loaded');
+    // open the first level that is not finished
+    for(var i = 0; i < LEVELS.length; i++){ if(lvDone(i) < lvTotal(i)){ cur = i; break; } }
+    renderLevel();
+    window.dispatchEvent(new Event('resize'));
+  }).catch(function(){ $('gstart').disabled = false; gmsg('Could not load your progress. Try again.', true); });
+}
+$('gstart').addEventListener('click', startStudent);
+$('gsel').addEventListener('keydown', function(e){ if(e.key === 'Enter') startStudent(); });
+$('logout').addEventListener('click', function(){
+  if(bitsNow() !== sentBits && !confirm('Your last answers are still saving. Log out anyway?')) return;
+  location.reload();
+});
+function selectTab(teacher){
+  $('tabStudent').classList.toggle('on', !teacher); $('tabStudent').setAttribute('aria-selected', String(!teacher));
+  $('tabTeacher').classList.toggle('on', teacher); $('tabTeacher').setAttribute('aria-selected', String(teacher));
+  $('gstudent').hidden = teacher; $('gteacher').hidden = !teacher; gmsg('');
+}
+$('tabStudent').addEventListener('click', function(){ selectTab(false); $('gsel').focus(); });
+$('tabTeacher').addEventListener('click', function(){ selectTab(true); $('gkey').focus(); });
+[$('tabStudent'), $('tabTeacher')].forEach(function(b){ b.addEventListener('keydown', function(e){
+  if(e.key === 'ArrowRight' || e.key === 'ArrowLeft'){ var t = b.id === 'tabStudent'; selectTab(t); (t ? $('tabTeacher') : $('tabStudent')).focus(); } }); });
+function openDash(){
+  var k = $('gkey').value; if(!k){ gmsg('Enter the teacher passcode.', true); return; }
+  if(!configured()){ gmsg('Backend not connected yet (WEB_APP_URL).', true); return; }
+  gmsg('Checking...');
+  apiGet({action:'dashboard', key:k}).then(function(r){
+    if(!r || !r.ok) { gmsg(r && r.error || 'Failed', true); return; }
+    teacherKey = k; teacherMode = true; $('gkey').value = '';
+    document.body.classList.remove('gated'); document.body.classList.add('teacher');
+    $('gate').hidden = true; $('tbar').hidden = false; $('dash').hidden = false; renderDash(r);
+    dashTimer = setInterval(refreshDash, 10000);
+  }).catch(function(){ gmsg('Could not reach the backend.', true); });
+}
+$('gopen').addEventListener('click', openDash);
+$('gkey').addEventListener('keydown', function(e){ if(e.key === 'Enter') openDash(); });
+
+/* ---- teacher dashboard ---- */
+function refreshDash(){
+  $('dtime').textContent = 'Updating...';
+  apiGet({action:'dashboard', key:teacherKey}).then(function(r){
+    if(!r || !r.ok) throw new Error(); renderDash(r);
+  }).catch(function(){ $('dlive').classList.add('off'); $('dtime').textContent = 'Offline. Retrying every 10 s'; });
+}
+$('drefresh').addEventListener('click', refreshDash);
+$('tlogout').addEventListener('click', function(){ clearInterval(dashTimer); teacherKey = ''; location.reload(); });
+function setView(ex){
+  document.body.classList.toggle('view-ex', ex);
+  $('vProg').classList.toggle('on', !ex); $('vProg').setAttribute('aria-selected', String(!ex));
+  $('vEx').classList.toggle('on', ex); $('vEx').setAttribute('aria-selected', String(ex));
+  $('keywrap').hidden = !ex; $('tnote').hidden = !ex;
+  if(ex){ renderLevel(); window.scrollTo({top:0}); }
+}
+$('vProg').addEventListener('click', function(){ setView(false); });
+$('vEx').addEventListener('click', function(){ setView(true); });
+$('showkey').addEventListener('change', function(){ showKey = this.checked; if(!showKey) revealed = {}; renderLevel(); });
+function ago(ms, now){
+  if(!ms) return '-';
+  var s = Math.max(0, Math.round((now - ms) / 1000));
+  if(s < 60) return 'just now'; if(s < 3600) return Math.floor(s/60) + ' min ago';
+  if(s < 86400) return Math.floor(s/3600) + ' h ago'; return Math.floor(s/86400) + ' d ago';
+}
+function statusOf(r, N){ return r.total >= N ? 'Completed' : (r.total > 0 ? 'In progress' : 'Not started'); }
+function cell(tag, text, cls){ var c = document.createElement(tag); c.textContent = text; if(cls) c.className = cls; return c; }
+function renderDash(d){
+  lastDash = d; var N = d.totalWords, rows = d.rows, n = rows.length;
+  var started = rows.filter(function(r){ return r.total > 0; }).length, completed = rows.filter(function(r){ return r.total >= N; }).length;
+  var avg = n ? Math.floor(rows.reduce(function(a, r){ return a + 100 * r.total / N; }, 0) / n + 0.5) : 0;   // round half up
+  var st = $('dstats'); st.innerHTML = '';
+  [['Students', n], ['Started', started + ' / ' + n], ['Completed', completed + ' / ' + n], ['Class average', avg + '%']].forEach(function(x){
+    var c = document.createElement('div'); c.className = 'card stat'; c.appendChild(cell('b', String(x[1]))); c.appendChild(cell('span', x[0])); st.appendChild(c);
+  });
+  $('dsub').textContent = N + ' words in ' + d.sizes.length + ' levels';
+  var t = $('dtable'); var cap = t.querySelector('caption'); t.innerHTML = ''; t.appendChild(cap);
+  var h = document.createElement('tr');
+  ['No', 'Name'].concat(d.sizes.map(function(_, i){ return 'L' + (i + 1); }), ['Total', '%', 'Last active', 'Status']).forEach(function(x, i){ var th = cell('th', x); th.scope = 'col'; if(i === 1) th.className = 'nm'; h.appendChild(th); });
+  var thead = document.createElement('thead'); thead.appendChild(h); t.appendChild(thead);
+  var tb = document.createElement('tbody');
+  rows.forEach(function(r){
+    var tr = document.createElement('tr'); var stt = statusOf(r, N);
+    tr.appendChild(cell('td', r.no, 'no')); tr.appendChild(cell('td', r.name, 'nm'));
+    r.levels.forEach(function(c, i){ tr.appendChild(cell('td', c + '/' + d.sizes[i], 'lv' + (c >= d.sizes[i] ? ' full' : (c ? ' part' : '')))); });
+    var pct = Math.floor(100 * r.total / N + 0.5);
+    var tc = document.createElement('td'); tc.className = 'tot'; tc.textContent = r.total + '/' + N; tr.appendChild(tc);
+    var pc = document.createElement('td'); pc.className = 'pc'; var bar = document.createElement('div'); bar.className = 'mini'; var fill = document.createElement('i'); fill.style.width = pct + '%'; bar.appendChild(fill);
+    pc.appendChild(cell('span', pct + '%')); pc.appendChild(bar); tr.appendChild(pc);
+    tr.appendChild(cell('td', ago(r.last, d.now), 'la'));
+    tr.appendChild(cell('td', stt, 'stt ' + stt.toLowerCase().replace(' ', '-')));
+    tb.appendChild(tr);
+  });
+  t.appendChild(tb);
+  $('dlive').classList.remove('off');
+  var dt = new Date(d.now); $('dtime').textContent = 'Live · updated ' + ('0'+dt.getHours()).slice(-2) + ':' + ('0'+dt.getMinutes()).slice(-2) + ':' + ('0'+dt.getSeconds()).slice(-2);
+}
+$('dcsv').addEventListener('click', function(){
+  if(!lastDash) return; var d = lastDash, N = d.totalWords;
+  var q = function(x){ x = String(x); return /[",\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; };
+  var out = [['No','Name'].concat(d.sizes.map(function(_, i){ return 'L' + (i+1); }), ['Total','Percent','Status','Last active'])];
+  d.rows.forEach(function(r){
+    out.push([r.no, r.name].concat(r.levels, [r.total, Math.floor(100*r.total/N + 0.5), r.total >= N ? 'Completed' : (r.total ? 'In progress' : 'Not started'),
+      r.last ? new Date(r.last).toLocaleString('en-GB', {timeZone:'Asia/Bangkok'}) : '']));
+  });
+  var blob = new Blob(['﻿' + out.map(function(r){ return r.map(q).join(','); }).join('\r\n')], {type:'text/csv;charset=utf-8'});
+  var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'W01_Practice_Progress.csv'; document.body.appendChild(a); a.click(); a.remove();
+});
+loadRoster();
+
 buildGuide();
 buildKb();
 if(window.matchMedia && window.matchMedia('(max-width:720px)').matches){ document.getElementById('kbtoggle').click(); document.getElementById('guide').removeAttribute('open'); }
 renderLevel();
 if(synth && synth.onvoiceschanged !== undefined){ synth.onvoiceschanged = function(){}; }
-window.__PRACTICE = { LEVELS: LEVELS, norm: norm, evaluate: evaluate };   // used by the automated tests
+window.__PRACTICE = { LEVELS: LEVELS, norm: norm, evaluate: evaluate, bitsNow: bitsNow };   // used by the automated tests
 })();
 
 (function(){ var k = document.getElementById('kb'); if(!k || !window.ResizeObserver) return;
