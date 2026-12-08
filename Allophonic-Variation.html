@@ -63,6 +63,36 @@ input,select,textarea{font:inherit;color:var(--ink);border:1px solid var(--line)
 .pex.many .ex{font-size:21px;padding-top:5px;padding-bottom:5px}.pex.many .exg{margin-top:2px}
 .pex.xmany{gap:6px}.pex.xmany .ex{font-size:19px;padding:2px 8px 2px 16px}.pex.xmany .ex .ip{font-size:19px}.pex.xmany .ex .say{width:32px;height:32px}.pex.xmany .exg{font-size:12px;margin:0 0 -2px 4px}
 .tbl.xdense{font-size:18px;border-spacing:0 5px;margin-top:-6px}.tbl.xdense td{padding:5px 14px}.tbl.xdense th{font-size:15px}
+/* my notes panel */
+#mnBack{position:fixed;inset:0;z-index:40;display:none;background:rgba(36,31,61,.28)}
+#mnEdit[hidden],#mnList[hidden]{display:none!important}
+#mynotes{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.96);width:min(560px,92vw);height:min(560px,78vh);z-index:41;display:none;flex-direction:column;padding:18px;gap:8px;opacity:0;transition:opacity .18s,transform .18s}
+body.notes-open #mnBack{display:block}
+body.notes-open #mynotes{display:flex}
+body.notes-open #mynotes.in{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#mynotes{background:var(--bg,#F4F4F7)}
+.mn-h{display:flex;align-items:center;gap:8px}.mn-h b{font-family:var(--hf);font-size:16px;flex:1}
+.mn-h .btn{min-width:34px;min-height:34px;padding:4px 8px}
+.mn-st{font-size:12px;font-weight:700;color:var(--mute)}.mn-st.saved{color:var(--ok)}.mn-st.retry{color:var(--bad)}.mn-st.saving{color:var(--or2,#F57C2B)}
+.mn-slide{font-size:13px;font-weight:700;color:var(--or2,#F57C2B);margin-bottom:6px}
+#mnEdit{display:flex;flex-direction:column;flex:1;min-height:0}
+#mnText{flex:1;min-height:120px;resize:none;font-size:15px;line-height:1.5;border-radius:14px}
+.mn-f{display:flex;gap:6px;margin-top:2px;flex-wrap:wrap}.mn-f .btn{font-size:13px;padding:6px 10px}
+.mn-info{font-size:11.5px;color:var(--mute);margin:6px 0 0}
+#mnList{overflow:auto;flex:1;display:grid;gap:8px;align-content:start}
+.mn-item{border:0;text-align:left;border-radius:12px;padding:8px 10px;background:var(--sf,#F4F4F7);box-shadow:var(--raise-s);display:grid;gap:3px;font-size:13px}
+.mn-item b{font-size:12.5px;color:var(--or2,#F57C2B)}.mn-item span{white-space:pre-wrap;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+#bMyNotes{position:relative}#bMyNotes .mn-dot{display:none;position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:var(--or2,#F57C2B)}
+#bMyNotes.has .mn-dot{display:block}
+.thumb .tn2{right:auto;left:8px;background:#F57C2B}
+.nt-row{display:grid;grid-template-columns:220px 1fr 150px;gap:12px;padding:8px 0;border-bottom:1px solid rgba(76,61,122,.1);font-size:14px}
+.nt-sl{font-weight:700;color:var(--or2,#F57C2B)}.nt-tx{white-space:pre-wrap}.nt-at{font-size:12px;color:var(--mute);text-align:right}
+body.reflow #mynotes{top:8px;transform:translate(-50%,0) scale(.96);width:calc(100vw - 16px);height:min(62vh,520px);padding:14px}
+body.reflow.notes-open #mynotes.in{transform:translate(-50%,0) scale(1)}
+@media (orientation:landscape){body.reflow #mynotes{height:calc(100vh - 16px);width:min(560px,calc(100vw - 16px))}}
+@media (max-width:400px){body.compact #bFull{display:none}body.compact .tools{gap:3px}body.compact .tools .btn{padding:6px 6px}body.compact .who{max-width:30vw}}
+body.dark #mnText{background:#1F1F28;color:var(--ink)}
+@media print{#mynotes{display:none!important}}
 /* practice: sort + transcribe */
 .tkey{border:0;width:38px;height:38px;border-radius:50%;display:inline-grid;place-items:center;background:var(--sf,#F4F4F7);box-shadow:var(--raise-s);color:#047857}.tkey svg{width:18px;height:18px}.tkey.on{background:#047857;color:#fff;box-shadow:none}
 .ti.teach{grid-template-columns:118px 1fr 28px auto auto}
@@ -527,6 +557,36 @@ function aggregate(events, roster, lesson, now) {
     polls: pollOut, exits: exitOut
   };
 }
+
+// ---- Saved progress (one JSON per student) ----
+// Apply a teacher reset to a saved progress object. Notes are never touched.
+function applyResetToProg(prog, target, ts) {
+  prog = prog || {}; ['quiz', 'ex', 'poll', 'exit', 'seen'].forEach(function (k) { prog[k] = prog[k] || {}; });
+  if (target === 'all') { prog.quiz = {}; prog.ex = {}; prog.poll = {}; prog.exit = {}; }
+  else if (target === '*') { prog.quiz = {}; prog.ex = {}; }
+  else { delete prog.quiz[target]; delete prog.ex[target]; }
+  prog.seen[target] = Math.max(Number(prog.seen[target] || 0), Number(ts) || 0);
+  return prog;
+}
+// Rebuild a student's progress from the event log (used the first time, before any progress was saved).
+function seedProgress(events, student, resets) {
+  var p = { quiz: {}, ex: {}, poll: {}, exit: {}, seen: {} };
+  events.forEach(function (e) {
+    if (String(e.student) !== String(student)) return;
+    var d = e.data || {}, n = Number(d.attempt) || 1;
+    if (e.type === 'reset') { applyResetToProg(p, String(d.target || '*'), e.ts); return; }
+    if (e.type === 'quiz') { var q = p.quiz[e.slide] || (p.quiz[e.slide] = { ok: false, attempt: 1 }); if (!q.ok) { if (d.ok) { q.ok = true; q.attempt = n; } else q.attempt = Math.max(q.attempt, n + 1); } }
+    if (e.type === 'ex') { var x = p.ex[e.slide] || (p.ex[e.slide] = { done: false, attempt: 1, locked: {}, vals: {} }); if (!x.done) { if (d.ok) { x.done = true; x.attempt = n; } else x.attempt = Math.max(x.attempt, n + 1); } }
+    if (e.type === 'poll') p.poll[e.slide] = Number(d.choice);
+    if (e.type === 'exit') p.exit[e.slide] = String(d.text || '');
+    if (e.type === 'nav') p.lastId = e.slide;
+  });
+  var mine = (resets || {})[String(student)] || {};
+  Object.keys(mine).forEach(function (k) { p.seen[k] = Math.max(Number(p.seen[k] || 0), Number(mine[k]) || 0); });
+  return p;
+}
+// Text written to a sheet cell: stop it being read as a formula.
+function safeCell(t) { t = String(t == null ? '' : t); return /^[=+\-@]/.test(t) ? "'" + t : t; }
 /* ===== END SHARED LOGIC ===== */
 
 </script>
@@ -545,7 +605,7 @@ const DEMO_PIN = '1234';
 const CLASS_ROSTER = (() => { try { return JSON.parse($('#roster-data').textContent) || []; } catch (e) { return []; } })();
 const DEMO_ROSTER = CLASS_ROSTER.length ? CLASS_ROSTER : Array.from({ length: 12 }, (_, i) => ({ no: String(i + 1), name: 'Demo Student ' + String(i + 1).padStart(2, '0') }));
 let L = clone(ORIGINAL);
-const S = { user: null, i: 0, dir: 1, live: { open: {}, follow: false, slide: 0, rev: 0 }, prog: { quiz: {}, poll: {}, exit: {}, ex: {} }, enterTs: 0, dash: null, pollCounts: {}, net: null, pw: null, ed: null };
+const S = { user: null, i: 0, dir: 1, live: { open: {}, follow: false, slide: 0, rev: 0 }, prog: { quiz: {}, poll: {}, exit: {}, ex: {} }, notes: {}, enterTs: 0, dash: null, pollCounts: {}, net: null, pw: null, ed: null };
 
 const THEME_KEY = 'w01_theme';
 function applyTheme(t) { document.body.classList.toggle('dark', t === 'dark'); $$('.thm').forEach(b => { b.innerHTML = t === 'dark' ? IC.sun : IC.moon; b.title = t === 'dark' ? 'Light mode' : 'Dark mode'; }); }
@@ -569,6 +629,7 @@ const IC = {
   moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',
   sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
   eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+  note: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>',
   play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>'
 };
 
@@ -618,8 +679,12 @@ const Demo = {
       case 'log': { if (!DEMO_ROSTER.some(r => r.no === String(p.student))) throw new Error('Unknown student'); (p.events || []).slice(0, 200).forEach(e => d.events.push({ ts: e.ts || Date.now(), student: String(p.student), type: e.type, slide: e.slide, data: e.data || {} })); this.save(d); return { n: (p.events || []).length }; }
       case 'polls': return aggregate(d.events, DEMO_ROSTER, p.meta, Date.now()).polls;
       case 'dashboard': pin(); return aggregate(d.events, DEMO_ROSTER, p.meta, Date.now());
-      case 'resetStudent': { pin(); if (!DEMO_ROSTER.some(r => r.no === String(p.student))) throw new Error('Unknown student'); const tg = String(p.target || '*'), now = Date.now(); d.events.push({ ts: now, student: String(p.student), type: 'reset', slide: tg === '*' ? '' : tg, data: { target: tg } }); const st = d.state; st.resets = st.resets || {}; st.resets[p.student] = Object.assign({}, st.resets[p.student], { [tg]: now }); st.rev = (st.rev || 0) + 1; this.save(d); return st; }
-      case 'reset': pin(); d.events = []; d.state = { open: {}, follow: false, slide: 0, rev: 0 }; this.save(d); return true;
+      case 'resetStudent': { pin(); if (!DEMO_ROSTER.some(r => r.no === String(p.student))) throw new Error('Unknown student'); const tg = String(p.target || '*'), now = Date.now(); d.events.push({ ts: now, student: String(p.student), type: 'reset', slide: tg === '*' ? '' : tg, data: { target: tg } }); const st = d.state; st.resets = st.resets || {}; st.resets[p.student] = Object.assign({}, st.resets[p.student], { [tg]: now }); st.rev = (st.rev || 0) + 1; if (d.progress && d.progress[p.student]) applyResetToProg(d.progress[p.student], tg, now); this.save(d); return st; }
+      case 'loadMe': { if (!DEMO_ROSTER.some(r => r.no === String(p.student))) throw new Error('Unknown student'); d.progress = d.progress || {}; d.notes = d.notes || {}; const pr = d.progress[p.student] || seedProgress(d.events, p.student, d.state.resets); const nt = {}; Object.keys(d.notes).forEach(k => { const [no, sl] = k.split('|'); if (no === String(p.student)) nt[sl] = d.notes[k]; }); return { prog: pr, notes: nt }; }
+      case 'saveMe': { if (!DEMO_ROSTER.some(r => r.no === String(p.student))) throw new Error('Unknown student'); d.progress = d.progress || {}; d.progress[p.student] = p.prog; this.save(d); return { saved: true }; }
+      case 'saveNote': { if (!DEMO_ROSTER.some(r => r.no === String(p.student))) throw new Error('Unknown student'); d.notes = d.notes || {}; d.notes[p.student + '|' + p.slide] = { t: String(p.text || '').slice(0, 5000), at: Date.now() }; this.save(d); return { saved: true }; }
+      case 'notes': { pin(); const out = []; Object.keys(d.notes || {}).forEach(k => { const [no, sl] = k.split('|'), r = DEMO_ROSTER.find(x => x.no === no); if (r && d.notes[k].t.trim()) out.push({ no, name: r.name, slide: sl, text: d.notes[k].t, at: d.notes[k].at }); }); return out; }
+      case 'reset': pin(); d.events = []; d.progress = {}; d.state = { open: {}, follow: false, slide: 0, rev: 0 }; this.save(d); return true;
       default: throw new Error('Unknown action: ' + a);
     }
   }
@@ -642,7 +707,38 @@ const Log = {
 };
 const progKey = () => 'w01_prog_' + MODE + '_' + (S.user ? (S.user.no || S.user.role) : 'x');
 function loadProg() { try { S.prog = Object.assign({ quiz: {}, poll: {}, exit: {}, ex: {} }, JSON.parse(localStorage.getItem(progKey())) || {}); } catch (e) { S.prog = { quiz: {}, poll: {}, exit: {}, ex: {} }; } }
-function saveProg() { try { localStorage.setItem(progKey(), JSON.stringify(S.prog)); } catch (e) {} }
+function saveProg() { try { localStorage.setItem(progKey(), JSON.stringify(S.prog)); } catch (e) {} Sync.progSoon(); }
+const notesKey = () => 'w01_notes_' + MODE + '_' + (S.user ? (S.user.no || S.user.role) : 'x');
+function loadNotes() { try { S.notes = JSON.parse(localStorage.getItem(notesKey())) || {}; } catch (e) { S.notes = {}; } }
+function saveNotesLocal() { try { localStorage.setItem(notesKey(), JSON.stringify(S.notes)); } catch (e) {} }
+/* Saves students' progress and notes to the backend (Google Sheet): debounced, retried, and sent on page close. */
+const Sync = {
+  pt: null, nt: {}, dirtyProg: false, dirtyNotes: {}, state: 'idle',
+  live: () => isStudent() && MODE !== 'offline',
+  progSoon() { if (!this.live()) return; this.dirtyProg = true; clearTimeout(this.pt); this.pt = setTimeout(() => this.pushProg(), 1500); },
+  noteSoon(id) { this.dirtyNotes[id] = 1; if (!this.live()) { this.show('local'); return; } this.show('saving'); clearTimeout(this.nt[id]); this.nt[id] = setTimeout(() => this.pushNote(id), 1200); },
+  async pushProg() { if (!this.dirtyProg) return; this.dirtyProg = false; try { await API.call('saveMe', { student: S.user.no, prog: S.prog }); setNet(true); } catch (e) { this.dirtyProg = true; setNet(false); clearTimeout(this.pt); this.pt = setTimeout(() => this.pushProg(), 5000); } },
+  async pushNote(id) { if (!this.dirtyNotes[id]) return; delete this.dirtyNotes[id]; const n = S.notes[id] || { t: '' }; try { await API.call('saveNote', { student: S.user.no, slide: id, text: n.t }); setNet(true); this.show(Object.keys(this.dirtyNotes).length ? 'saving' : 'saved'); } catch (e) { this.dirtyNotes[id] = 1; setNet(false); this.show('retry'); clearTimeout(this.nt[id]); this.nt[id] = setTimeout(() => this.pushNote(id), 5000); } },
+  beacon() {
+    if (!this.live() || MODE !== 'remote' || !navigator.sendBeacon) { this.pushProg(); Object.keys(this.dirtyNotes).forEach(id => this.pushNote(id)); return; }
+    const send = o => navigator.sendBeacon(CFG.WEB_APP_URL, new Blob([JSON.stringify(o)], { type: 'text/plain' }));
+    if (this.dirtyProg) { send({ action: 'saveMe', student: S.user.no, prog: S.prog }); this.dirtyProg = false; }
+    Object.keys(this.dirtyNotes).forEach(id => { send({ action: 'saveNote', student: S.user.no, slide: id, text: (S.notes[id] || {}).t || '' }); delete this.dirtyNotes[id]; });
+  },
+  show(st) { this.state = st; const el = $('#mnStatus'); if (!el) return; el.className = 'mn-st ' + st; el.textContent = { saving: 'Saving…', saved: 'Saved', retry: 'Offline: will retry', local: 'Saved on this device', idle: '' }[st] || ''; }
+};
+// Combine the progress saved on the server with what this browser already has (keeps the most complete answer).
+function mergeProg(srv, loc) {
+  srv = srv || {}; loc = loc || {}; const out = { quiz: {}, ex: {}, poll: {}, exit: {}, seen: {} };
+  const better = (a, b, done) => { if (!a) return b; if (!b) return a; if (!!a[done] !== !!b[done]) return a[done] ? a : b; return (a.attempt || 1) >= (b.attempt || 1) ? a : b; };
+  new Set([...Object.keys(srv.quiz || {}), ...Object.keys(loc.quiz || {})]).forEach(k => { out.quiz[k] = better((srv.quiz || {})[k], (loc.quiz || {})[k], 'ok'); });
+  new Set([...Object.keys(srv.ex || {}), ...Object.keys(loc.ex || {})]).forEach(k => { out.ex[k] = better((srv.ex || {})[k], (loc.ex || {})[k], 'done'); });
+  ['poll', 'exit'].forEach(t => { out[t] = Object.assign({}, loc[t] || {}, srv[t] || {}); });
+  new Set([...Object.keys(srv.seen || {}), ...Object.keys(loc.seen || {})]).forEach(k => { out.seen[k] = Math.max(Number((srv.seen || {})[k] || 0), Number((loc.seen || {})[k] || 0)); });
+  out.lastId = srv.lastId || loc.lastId;
+  return out;
+}
+function mergeNotes(srv, loc) { const out = Object.assign({}, srv || {}); Object.keys(loc || {}).forEach(k => { if (!out[k] || Number(loc[k].at || 0) > Number(out[k].at || 0)) out[k] = loc[k]; }); return out; }
 
 /* ---------- vocal tract (static outline) ---------- */
 const VT = {
@@ -852,6 +948,7 @@ function mountQuiz(el, s) {
     fb.appendChild(b); return;
   }
   const st = S.prog.quiz[s.id] || (S.prog.quiz[s.id] = { ok: false, attempt: 1 });
+  if (st.ok && st.pick === undefined) st.pick = s.answer;
   const draw = () => {
     const base = s.options.map((_, i) => i), ord = a => seededShuffle(base, hashStr(userKey() + '|' + s.id + '|' + (st.round > 1 ? 'r' + st.round + '|' : '') + a));
     let order = ord(st.attempt);
@@ -1063,7 +1160,7 @@ function leaveSlide() {
   const secs = Math.round((Date.now() - S.enterTs) / 1000); if (secs > 0) Log.push('time', s.id, { secs });
   S.enterTs = 0;
 }
-function enterSlide() { const s = L.slides[S.i]; S.enterTs = document.hidden ? 0 : Date.now(); Log.push('nav', s.id, {}); }
+function enterSlide() { const s = L.slides[S.i]; S.enterTs = document.hidden ? 0 : Date.now(); Log.push('nav', s.id, {}); if (isStudent() && S.prog.lastId !== s.id) { S.prog.lastId = s.id; saveProg(); } drawNotes(); }
 function goTo(i, o = {}) {
   i = Math.max(0, Math.min(L.slides.length - 1, i));
   if (i === S.i && !o.force) return;
@@ -1152,17 +1249,17 @@ function overlay(id, title, inner, extra) {
   ov.classList.add('open'); $('[data-close]', ov).onclick = () => ov.classList.remove('open'); return ov;
 }
 function openOverview() {
-  const ov = overlay('ovGrid', 'All slides', `<div class="grid">${L.slides.map((s, i) => `<button class="thumb${i === S.i ? ' cur' : ''}" data-go="${i}"><div class="tw">${slideHTML(s, { mode: 'thumb' })}</div>${canSee(i) ? '' : '<span class="tl">Locked</span>'}<div class="tn">${i + 1}. ${esc(s.title)}</div></button>`).join('')}</div>`);
+  const ov = overlay('ovGrid', 'All slides', `<div class="grid">${L.slides.map((s, i) => `<button class="thumb${i === S.i ? ' cur' : ''}" data-go="${i}"><div class="tw">${slideHTML(s, { mode: 'thumb' })}</div>${canSee(i) ? '' : '<span class="tl">Locked</span>'}${((S.notes || {})[s.id] || {}).t && S.notes[s.id].t.trim() ? '<span class="tl tn2">Note</span>' : ''}<div class="tn">${i + 1}. ${esc(s.title)}</div></button>`).join('')}</div>`);
   $$('.thumb .slide', ov).forEach(el => mountSlide(el, L.slides.find(x => x.id === el.dataset.id), { mode: 'thumb' }));
   $$('[data-go]', ov).forEach(b => b.onclick = () => { ov.classList.remove('open'); goTo(Number(b.dataset.go)); });
 }
 let dashTab = 'live';
 function openDash() {
-  overlay('ovDash', 'Teacher dashboard', `<div class="tabs" style="margin-bottom:14px">${[['live', 'Live progress'], ['slides', 'Slide analytics'], ['polls', 'Polls & exit'], ['tests', 'Self-test']].map(([k, t]) => `<button class="btn${dashTab === k ? ' on' : ''}" data-tab="${k}">${t}</button>`).join('')}<span style="flex:1"></span><button class="btn" id="csvBtn">${IC.exp} Scores CSV</button><button class="btn" id="resetBtn">Reset class data</button></div><div class="cols2"><div id="dctl"></div><div id="dbody">Loading…</div></div>`);
+  overlay('ovDash', 'Teacher dashboard', `<div class="tabs" style="margin-bottom:14px">${[['live', 'Live progress'], ['slides', 'Slide analytics'], ['polls', 'Polls & exit'], ['notes', 'Notes'], ['tests', 'Self-test']].map(([k, t]) => `<button class="btn${dashTab === k ? ' on' : ''}" data-tab="${k}">${t}</button>`).join('')}<span style="flex:1"></span><button class="btn" id="csvBtn">${IC.exp} Scores CSV</button><button class="btn" id="resetBtn">Reset class data</button></div><div class="cols2"><div id="dctl"></div><div id="dbody">Loading…</div></div>`);
   $$('[data-tab]', $('#ovDash')).forEach(b => b.onclick = () => { dashTab = b.dataset.tab; openDash(); });
   $('#csvBtn').onclick = exportCSV;
   $('#resetBtn').onclick = e => { const b = e.currentTarget; if (b.dataset.arm) { API.call('reset', { pin: S.user.pin }).then(() => { toast('Class data cleared'); loadDash(); stateLoop(); }).catch(er => toast(er.message)); b.dataset.arm = ''; b.textContent = 'Reset class data'; } else { b.dataset.arm = 1; b.textContent = 'Click again to clear all results'; setTimeout(() => { b.dataset.arm = ''; b.textContent = 'Reset class data'; }, 4000); } };
-  drawDashControls(); if (dashTab === 'tests') drawTests(); else loadDash();
+  drawDashControls(); if (dashTab === 'tests') drawTests(); else if (dashTab === 'notes') drawNotesTab(); else loadDash();
 }
 function drawDashControls() {
   const c = $('#dctl'); if (!c) return;
@@ -1174,7 +1271,7 @@ function drawDashControls() {
 }
 function togglePart(pid) { const on = (!S.live.rev && pid === L.parts[0].id) || !!(S.live.open || {})[pid]; const open = {}; L.parts.forEach(p => { open[p.id] = (!S.live.rev && p.id === L.parts[0].id) || !!(S.live.open || {})[p.id]; }); open[pid] = !on; setLive({ open }); }
 async function loadDash() {
-  if (!isTeacher() || dashTab === 'tests') return;
+  if (!isTeacher() || dashTab === 'tests' || dashTab === 'notes') return;
   try { S.dash = await API.call('dashboard', { pin: S.user.pin, meta: meta() }); setNet(true); } catch (e) { const b = $('#dbody'); if (b) b.innerHTML = `<div class="err">Could not load: ${esc(e.message)}</div>`; setNet(false); return; }
   drawDash();
 }
@@ -1196,6 +1293,21 @@ function drawDash() {
       exSl.map(s => `<div class="sec glass"><h4>${esc(s.prompt)}</h4>${(d.exits[s.id] || []).map(x => `<p style="margin:6px 0;font-size:14px"><b>${esc(x.no)}. ${esc(x.name)}</b> — ${esc(x.text)}</p>`).join('') || '<p style="color:var(--mute)">No answers yet.</p>'}</div>`).join('');
   }
 }
+async function drawNotesTab() {
+  const b = $('#dbody'); if (!b) return; b.innerHTML = 'Loading…';
+  let rows = [];
+  try { rows = await API.call('notes', { pin: S.user.pin }) || []; setNet(true); } catch (e) { b.innerHTML = `<div class="err">Could not load notes: ${esc(e.message)}</div>`; return; }
+  const idx = {}; L.slides.forEach((s, i) => { idx[s.id] = i; });
+  rows.sort((a, c) => Number(a.no) - Number(c.no) || (idx[a.slide] ?? 999) - (idx[c.slide] ?? 999));
+  const people = [...new Map(rows.map(r => [r.no, r.name])).entries()];
+  b.innerHTML = `<div class="sec glass"><div class="row" style="align-items:center;margin-bottom:10px"><h4 style="margin:0;flex:1">Student notes · ${rows.length} note${rows.length === 1 ? '' : 's'} from ${people.length} student${people.length === 1 ? '' : 's'}</h4>
+  <select id="ntWho" style="width:auto"><option value="">All students</option>${people.map(([no, n]) => `<option value="${esc(no)}">${esc(no)}. ${esc(n)}</option>`).join('')}</select><button class="btn" id="ntRef">Refresh</button><button class="btn" id="ntCsv">${IC.exp} Notes CSV</button></div><div id="ntList"></div></div>`;
+  const draw = () => { const w = $('#ntWho').value; const f = rows.filter(r => !w || r.no === w); let last = null;
+    $('#ntList').innerHTML = f.length ? f.map(r => { const s = L.slides[idx[r.slide]]; const head = r.no !== last ? `<h4 style="margin:14px 0 6px">${esc(r.no)}. ${esc(r.name)}</h4>` : ''; last = r.no; return head + `<div class="nt-row"><span class="nt-sl">${s ? 'Slide ' + (idx[r.slide] + 1) + ' · ' + esc(s.title) : esc(r.slide)}</span><span class="nt-tx">${esc(r.text)}</span><span class="nt-at">${r.at ? new Date(r.at).toLocaleString() : ''}</span></div>`; }).join('') : '<p style="color:var(--mute)">No notes yet.</p>'; };
+  $('#ntWho').onchange = draw; $('#ntRef').onclick = drawNotesTab;
+  $('#ntCsv').onclick = () => { const out = [['No', 'Name', 'Slide', 'Slide title', 'Note', 'Updated']].concat(rows.map(r => { const i = idx[r.slide]; return [r.no, r.name, i === undefined ? r.slide : i + 1, i === undefined ? '' : L.slides[i].title, r.text, r.at ? new Date(r.at).toLocaleString() : '']; })); download(`${L.code}_Student-Notes.csv`, '\ufeff' + out.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\r\n'), 'text/csv;charset=utf-8'); };
+  draw();
+}
 function openResetPanel(no, keep) {
   const d = S.dash, x = d && d.students.find(s => String(s.no) === String(no)); if (!x) return;
   const old = $('#rsPanel'); if (old && !keep) old.remove();
@@ -1203,7 +1315,7 @@ function openResetPanel(no, keep) {
   S.rsOpen = no;
   const scored = L.slides.filter(s => s.type === 'quiz' || EX_TYPES[s.type]);
   const pnl = document.createElement('div'); pnl.id = 'rsPanel'; pnl.className = 'sec glass';
-  pnl.innerHTML = `<h4>Reset results · ${esc(x.no)}. ${esc(x.name)}</h4><div class="row" style="align-items:center"><select id="rsTarget" style="width:auto;min-width:320px"><option value="all">Everything: progress, time, answers, votes</option><option value="*">All quiz scores and practice</option>${scored.map(s => `<option value="${esc(s.id)}">${s.type === 'quiz' ? 'Quiz' : 'Practice'} · ${esc(s.title)}</option>`).join('')}</select><button class="btn pri" id="rsGo">Reset</button><button class="btn" id="rsCancel">Cancel</button></div><p style="font-size:12px;color:var(--mute);margin:8px 0 0">Everything = the student starts the lesson again from zero. Other choices cancel only scores. The original records stay in the Events sheet.</p>`;
+  pnl.innerHTML = `<h4>Reset results · ${esc(x.no)}. ${esc(x.name)}</h4><div class="row" style="align-items:center"><select id="rsTarget" style="width:auto;min-width:320px"><option value="all">Everything: progress, time, answers, votes</option><option value="*">All quiz scores and practice</option>${scored.map(s => `<option value="${esc(s.id)}">${s.type === 'quiz' ? 'Quiz' : 'Practice'} · ${esc(s.title)}</option>`).join('')}</select><button class="btn pri" id="rsGo">Reset</button><button class="btn" id="rsCancel">Cancel</button></div><p style="font-size:12px;color:var(--mute);margin:8px 0 0">Everything = the student starts the lesson again from zero. Other choices cancel only scores. Students' own notes are never deleted. The original records stay in the Events sheet.</p>`;
   $('#dbody').prepend(pnl);
   $('#rsCancel').onclick = () => { S.rsOpen = null; pnl.remove(); };
   $('#ovDash [data-close]').addEventListener('click', () => { S.rsOpen = null; });
@@ -1375,10 +1487,15 @@ async function bootLogin() {
 async function startSession(user) {
   S.user = user; try { sessionStorage.setItem('w01_user', JSON.stringify(user)); } catch (e) {}
   if (MODE !== 'offline') { try { const saved = await API.call('getLesson'); if (saved && saved.slides && saved.parts) L = saved; } catch (e) {} try { applyLive(await API.call('getState')); } catch (e) {} }
-  loadProg();
+  loadProg(); loadNotes();
+  if (isStudent() && MODE !== 'offline') {
+    try { const me = await API.call('loadMe', { student: S.user.no }); const hadLocal = Object.keys(S.prog.quiz).length + Object.keys(S.prog.ex).length; S.prog = mergeProg(me.prog, S.prog); S.notes = mergeNotes(me.notes, S.notes); saveNotesLocal(); try { localStorage.setItem(progKey(), JSON.stringify(S.prog)); } catch (e) {} if (hadLocal) Sync.progSoon(); Object.keys(S.notes).forEach(k => { if (!me.notes[k] || Number(S.notes[k].at || 0) > Number(me.notes[k].at || 0)) Sync.noteSoon(k); }); setNet(true); }
+    catch (e) { setNet(false); toast('Could not load your saved work. Working on this device for now.'); }
+  }
   if (isStudent()) { const mine = ((S.live.resets || {})[S.user.no]) || {}; S.prog.seen = S.prog.seen || {}; const fresh = !Object.keys(S.prog.quiz).length && !Object.keys(S.prog.ex).length; if (fresh) Object.keys(mine).forEach(k => { S.prog.seen[k] = Math.max(Number(S.prog.seen[k] || 0), Number(mine[k])); }); else applyResetsQuiet(); }
   buildShell();
-  let i = 0; try { i = Number(sessionStorage.getItem('w01_i')) || 0; } catch (e) {}
+  let i = 0, fromSession = false; try { const v = sessionStorage.getItem('w01_i'); if (v !== null) { i = Number(v) || 0; fromSession = true; } } catch (e) {}
+  if (!fromSession && isStudent() && S.prog.lastId) { const j = L.slides.findIndex(x => x.id === S.prog.lastId); if (j >= 0) i = j; }
   if (isStudent() && S.live.follow) i = S.live.slide;
   while (i > 0 && (i >= L.slides.length || !canSee(i))) i--;
   S.i = i; renderStage(); enterSlide();
@@ -1387,7 +1504,7 @@ async function startSession(user) {
 function buildShell() {
   const T = isTeacher(), off = MODE === 'offline';
   $('#app').innerHTML = `<div id="shell"><div id="top" class="glass"><div class="brand">${esc(L.code)} · ${esc(L.title)}<small>${esc(L.course)} · ${esc(L.accent)}</small></div><div id="parts"></div>
-  <div class="tools"><button class="btn thm" id="bTheme">${IC.moon}</button><button class="btn" id="bGrid" title="All slides (O)">${IC.grid}</button><button class="btn" id="bFull" title="Full screen (F)">${IC.full}</button>
+  <div class="tools"><button class="btn" id="bMyNotes" title="My notes (M)">${IC.note}<span class="mn-dot"></span></button><button class="btn thm" id="bTheme">${IC.moon}</button><button class="btn" id="bGrid" title="All slides (O)">${IC.grid}</button><button class="btn" id="bFull" title="Full screen (F)">${IC.full}</button>
   ${T ? `<button class="btn" id="bNotes" title="Speaker notes (N)">${IC.notes}</button><button class="btn" id="bPres" title="Presenter view (P)">${IC.pres} Presenter</button><button class="btn" id="followBtn" title="Students follow my slide">Follow me</button><button class="btn" id="bDash">${IC.dash} Dashboard</button><button class="btn" id="bEd">${IC.edit} Edit</button><button class="btn" id="bExp">${IC.exp} Export</button>` : ''}
   </div><div class="who"><span class="dot" id="net"></span>${off ? 'Offline copy' : esc(T ? 'Teacher' : S.user.no + '. ' + S.user.name)}${off ? '' : `<button class="btn" id="bOut" title="Log out">${IC.out}</button>`}</div></div>
   <div id="stage"></div><div id="bottom" class="glass"><button class="btn" id="bPrev">${IC.prev}</button><span id="count"></span><div id="bar"><i></i></div><button class="btn pri" id="bNext">${IC.next}</button></div>
@@ -1395,10 +1512,55 @@ function buildShell() {
   setNet(S.net !== false);
   $('#bPrev').onclick = prev; $('#bNext').onclick = next; $('#fPrev').onclick = prev; $('#fNext').onclick = next; $('#fExit').onclick = toggleFull;
   $('#bTheme').onclick = toggleTheme; applyTheme(currentTheme());
+  $('#bMyNotes').onclick = () => toggleNotes();
+  buildNotesPanel();
   $('#bGrid').onclick = openOverview; $('#bFull').onclick = toggleFull;
   if (T) { $('#bNotes').onclick = () => document.body.classList.toggle('show-notes'); $('#bPres').onclick = openPresenter; $('#bDash').onclick = openDash; $('#bEd').onclick = openEditor; $('#bExp').onclick = openExport; $('#followBtn').onclick = () => setLive({ follow: !S.live.follow, slide: S.i }); $('#followBtn').classList.toggle('on', !!S.live.follow); }
-  if (!off) $('#bOut').onclick = () => { leaveSlide(); Log.flush(); try { sessionStorage.removeItem('w01_user'); sessionStorage.removeItem('w01_i'); } catch (e) {} location.reload(); };
+  if (!off) $('#bOut').onclick = async () => { leaveSlide(); Log.flush(); if (isStudent()) { await Sync.pushProg(); await Promise.all(Object.keys(Sync.dirtyNotes).map(id => Sync.pushNote(id))); } try { sessionStorage.removeItem('w01_user'); sessionStorage.removeItem('w01_i'); } catch (e) {} location.reload(); };
   $('#parts').onclick = e => { const lk = e.target.closest('[data-lock]'); if (lk && T) { e.stopPropagation(); togglePart(lk.dataset.lock); return; } const c = e.target.closest('[data-part]'); if (c) { const i = L.slides.findIndex(s => s.part === c.dataset.part); if (i >= 0) goTo(i); } };
+}
+function buildNotesPanel() {
+  if ($('#mynotes')) return;
+  const a = document.createElement('aside'); a.id = 'mynotes'; a.className = 'glass';
+  a.innerHTML = `<div class="mn-h"><b id="mnTitle">My notes</b><span id="mnStatus" class="mn-st"></span><button class="btn" id="mnClose" title="Close">✕</button></div>
+  <div id="mnEdit"><div class="mn-slide" id="mnSlide"></div><textarea id="mnText" placeholder="Write what your teacher explains, examples, questions…"></textarea></div>
+  <div id="mnList" hidden></div>
+  <div class="mn-f"><button class="btn" id="mnAll">All my notes</button><button class="btn" id="mnDl">Download .txt</button></div>
+  <p class="mn-info">${isStudent() && MODE !== 'offline' ? 'Saved automatically to your class record. Your teacher can read your notes.' : (isTeacher() ? 'Teacher notes are saved on this device only.' : 'Saved on this device only.')}</p>`;
+  const bk = document.createElement('div'); bk.id = 'mnBack'; bk.onclick = () => toggleNotes(false);
+  $('#shell').appendChild(bk); $('#shell').appendChild(a);
+  a.setAttribute('role', 'dialog'); a.setAttribute('aria-modal', 'true'); a.setAttribute('aria-labelledby', 'mnTitle');
+  a.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); toggleNotes(false); } });
+  $('#mnClose').onclick = () => toggleNotes(false);
+  $('#mnText').oninput = () => { const s = L.slides[S.i]; S.notes[s.id] = { t: $('#mnText').value, at: Date.now() }; saveNotesLocal(); Sync.noteSoon(s.id); markNoteDot(); };
+  $('#mnAll').onclick = () => { const l = $('#mnList'), on = l.hidden; l.hidden = !on; $('#mnEdit').hidden = on; $('#mnAll').textContent = on ? 'Back to this slide' : 'All my notes'; if (on) drawNotesList(); };
+  $('#mnList').onclick = e => { const b = e.target.closest('[data-go]'); if (b) { $('#mnList').hidden = true; $('#mnEdit').hidden = false; $('#mnAll').textContent = 'All my notes'; goTo(Number(b.dataset.go)); } };
+  $('#mnDl').onclick = downloadNotes;
+  toggleNotes(false, true);
+}
+function toggleNotes(force, quiet) {
+  const on = force === undefined ? !document.body.classList.contains('notes-open') : !!force;
+  const m = $('#mynotes'); document.body.classList.toggle('notes-open', on);
+  const b = $('#bMyNotes'); if (b) b.classList.toggle('on', on);
+  if (on) { drawNotes(); requestAnimationFrame(() => m && m.classList.add('in')); if (!quiet) setTimeout(() => $('#mnText') && $('#mnText').focus(), 60); }
+  else { if (m) m.classList.remove('in'); if (isStudent() && Sync.live()) Object.keys(Sync.dirtyNotes).forEach(id => { clearTimeout(Sync.nt[id]); Sync.pushNote(id); }); }
+}
+function drawNotes() {
+  const s = L.slides[S.i], ta = $('#mnText'); markNoteDot(); if (!s || !ta) return;
+  $('#mnSlide').innerHTML = `Slide ${S.i + 1} · ${fmt(s.title)}`;
+  if (document.activeElement !== ta || ta.dataset.id !== s.id) { ta.value = (S.notes[s.id] || {}).t || ''; ta.dataset.id = s.id; }
+  if (!$('#mnList').hidden) drawNotesList();
+}
+function markNoteDot() { const s = L.slides[S.i], d = $('#bMyNotes'); if (d && s) d.classList.toggle('has', !!((S.notes[s.id] || {}).t || '').trim()); }
+function drawNotesList() {
+  const rows = L.slides.map((s, i) => ({ s, i, t: ((S.notes[s.id] || {}).t || '').trim() })).filter(r => r.t);
+  $('#mnList').innerHTML = rows.length ? rows.map(r => `<button class="mn-item" data-go="${r.i}"><b>${r.i + 1}. ${fmt(r.s.title)}</b><span>${esc(r.t)}</span></button>`).join('') : '<p class="mn-info">No notes yet.</p>';
+}
+function downloadNotes() {
+  const who = isStudent() ? `${S.user.no}. ${S.user.name}` : (isTeacher() ? 'Teacher' : 'Notes');
+  const lines = [`${L.code} · ${L.title}`, who, new Date().toLocaleString(), ''];
+  L.slides.forEach((s, i) => { const t = ((S.notes[s.id] || {}).t || '').trim(); if (t) lines.push(`Slide ${i + 1} · ${s.title}`, t, ''); });
+  download(`${L.code}_My-Notes.txt`, '\ufeff' + lines.join('\r\n'), 'text/plain;charset=utf-8');
 }
 function toggleFull() { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => toast('Full screen is not available')); }
 document.addEventListener('fullscreenchange', () => { document.body.classList.toggle('fs', !!document.fullscreenElement); setTimeout(fit, 60); });
@@ -1406,17 +1568,19 @@ window.addEventListener('resize', fit);
 document.addEventListener('click', e => { const b = e.target.closest('[data-say]'); if (b) speak(b.dataset.say); });
 document.addEventListener('keydown', e => {
   if (QS.get('presenter') || !S.user || e.target.closest('input,textarea,select')) return;
+  if (document.body.classList.contains('notes-open')) { if (e.key === 'Escape' || e.key === 'm' || e.key === 'M') toggleNotes(false); return; }
   if ($('.ov.open')) { if (e.key === 'Escape') $$('.ov.open').forEach(o => o.classList.remove('open')); return; }
   if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); next(); }
   else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); prev(); }
   else if (e.key === 'f' || e.key === 'F') toggleFull();
   else if (e.key === 'o' || e.key === 'O') openOverview();
+  else if (e.key === 'm' || e.key === 'M') toggleNotes();
   else if ((e.key === 'n' || e.key === 'N') && isTeacher()) document.body.classList.toggle('show-notes');
   else if ((e.key === 'p' || e.key === 'P') && isTeacher()) openPresenter();
 });
-document.addEventListener('visibilitychange', () => { if (!S.user || QS.get('presenter')) return; if (document.hidden) { leaveSlide(); Log.flush(); } else if (L.slides[S.i]) S.enterTs = Date.now(); });
+document.addEventListener('visibilitychange', () => { if (!S.user || QS.get('presenter')) return; if (document.hidden) { leaveSlide(); Log.flush(); if (isStudent()) { Sync.pushProg(); Object.keys(Sync.dirtyNotes).forEach(id => Sync.pushNote(id)); } } else if (L.slides[S.i]) S.enterTs = Date.now(); });
 window.addEventListener('pagehide', () => {
-  if (!isStudent()) return; leaveSlide();
+  if (!isStudent()) return; leaveSlide(); Sync.beacon();
   if (MODE === 'remote' && Log.q.length && navigator.sendBeacon) navigator.sendBeacon(CFG.WEB_APP_URL, new Blob([JSON.stringify({ action: 'log', student: S.user.no, events: Log.q.splice(0) })], { type: 'text/plain' }));
   else Log.flush();
 });
